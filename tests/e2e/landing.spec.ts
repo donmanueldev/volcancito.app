@@ -9,88 +9,57 @@ async function scrollThrough(page: Page) {
 }
 
 test.beforeEach(async ({ page }) => {
-  await page.addInitScript(() => {
-    const spoken: string[] = [];
-    const played: string[] = [];
-    Object.assign(window, { __spoken: spoken, __played: played });
-    HTMLMediaElement.prototype.play = function play(this: HTMLMediaElement) {
-      played.push(this.src);
-      return Promise.resolve();
-    };
-    if ('speechSynthesis' in window) {
-      window.speechSynthesis.speak = (utterance: SpeechSynthesisUtterance) => {
-        spoken.push(utterance.text);
-      };
-    }
-  });
   await page.goto('/');
 });
 
-test('the first screen says what Volcancito is and offers one action', async ({ page }) => {
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Leer y contar, jugando');
+test('the first screen says what Volcancito is and when it comes out', async ({ page }) => {
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+    'Aprender a leer y contar, jugando.',
+  );
   await expect(page.getByText('app gratis para niñas y niños de 3 a 8 años')).toBeVisible();
-  const action = page.getByRole('link', { name: 'Pruébalo aquí' });
-  await expect(action).toBeVisible();
-  await action.click();
-  await expect(page).toHaveURL(/#vocales$/);
-  await expect(page.getByRole('heading', { name: /Toca una/ })).toBeInViewport();
+  const badges = page.getByRole('list', { name: 'Muy pronto en App Store y Google Play' }).first();
+  await expect(badges).toBeVisible();
+  await expect(badges.getByRole('listitem')).toHaveCount(2);
+  await page.getByRole('link', { name: 'Muy pronto' }).click();
+  await expect(page).toHaveURL(/#descargar$/);
+  await expect(page.getByRole('heading', { name: '¿Jugamos?' })).toBeInViewport();
 });
 
-test('every vowel key shows its word, drawing and colour, and speaks', async ({ page }) => {
-  const field = page.locator('[data-vowel-field]');
-  const word = page.locator('[data-vowel-word]');
-  const expected: Record<string, string> = {
-    E: 'Elefante',
-    I: 'Iguana',
-    O: 'Oso',
-    U: 'Uva',
-    A: 'Abeja',
-  };
-  const colours = new Set<string>();
-  for (const [upper, first] of Object.entries(expected)) {
-    const key = page.getByRole('button', { name: new RegExp(`^${upper}${upper.toLowerCase()}$`) });
-    await key.click();
-    await expect(key).toHaveAttribute('aria-pressed', 'true');
-    await expect(word).toHaveText(first);
-    await expect(page.locator('[data-vowel-heading]')).toHaveText(upper.toLowerCase());
-    await expect(page.locator(`[data-vowel-art="${upper.toLowerCase()}-0"]`)).toBeVisible();
-    colours.add(await field.evaluate((el) => getComputedStyle(el).backgroundColor));
-  }
-  expect(colours.size).toBe(5);
-
-  await page.getByRole('button', { name: /^Aa$/ }).click();
-  await expect(word).not.toHaveText('Abeja');
-  await page.getByRole('button', { name: 'Escuchar la palabra' }).click();
-  const played = await page.evaluate(() => (window as unknown as { __played: string[] }).__played);
-  expect(played).toHaveLength(7);
-  expect(played.slice(0, 5).map((src) => new URL(src).pathname)).toEqual([
-    '/audio/vowels/e-0.mp3',
-    '/audio/vowels/i-0.mp3',
-    '/audio/vowels/o-0.mp3',
-    '/audio/vowels/u-0.mp3',
-    '/audio/vowels/a-0.mp3',
-  ]);
-  expect(new URL(played.at(-1) ?? '').pathname).toBe('/audio/vowels/a-1.mp3');
+test('the page has no audio demo left', async ({ page, request }) => {
+  await expect(page.locator('[data-vowel-field], audio')).toHaveCount(0);
+  expect((await request.get('/audio/vowels/a-0.mp3')).status()).toBe(404);
 });
 
-test('the game steps switch the phone screen', async ({ page }) => {
-  const steps = page.locator('[data-stage-name]');
-  await expect(steps).toHaveCount(4);
-  for (let i = 0; i < 4; i++) {
-    await steps.nth(i).click();
-    await expect(steps.nth(i)).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.locator(`[data-stage-screen="${i}"]`)).not.toHaveClass(/opacity-0/);
-    await expect(page.locator(`[data-stage-screen="${i}"]`)).toHaveAttribute(
-      'aria-hidden',
-      'false',
-    );
-  }
+test('every phone shows a clip or a screenshot', async ({ page }) => {
+  await scrollThrough(page);
+  const phones = page.locator('main video[data-clip], main img[src*="_astro"]');
+  expect(await phones.count()).toBeGreaterThanOrEqual(6);
+  const posters = await page
+    .locator('video[data-clip]')
+    .evaluateAll((videos) => (videos as HTMLVideoElement[]).map((video) => video.poster));
+  for (const poster of posters) expect(poster).not.toBe('');
+});
+
+test('the FAQ opens and is described for search engines', async ({ page }) => {
+  const items = page.locator('#preguntas details');
+  await expect(items).toHaveCount(9);
+  const second = items.nth(1);
+  await second.locator('summary').click();
+  await expect(second).toHaveAttribute('open', '');
+  const schema = await page
+    .locator('script[type="application/ld+json"]')
+    .evaluate((node) => JSON.parse(node.textContent ?? '[]'));
+  const types = (schema as { '@type': string }[]).map((item) => item['@type']);
+  expect(types).toEqual(
+    expect.arrayContaining(['Organization', 'WebSite', 'MobileApplication', 'FAQPage']),
+  );
 });
 
 test('the navigation reaches each section', async ({ page, viewport }) => {
   test.skip((viewport?.width ?? 0) < 1024, 'section links show from desktop width');
   for (const [label, id] of [
     ['Cómo se juega', 'como'],
+    ['Para padres', 'papas'],
     ['Nicaragua', 'palabras'],
     ['Preguntas', 'preguntas'],
   ]) {
@@ -122,28 +91,26 @@ test('every section appears and every picture loads', async ({ page }) => {
     );
   expect(broken).toEqual([]);
 
-  for (const name of ['Sin internet', 'Sin anuncios', 'Tú pones el tiempo']) {
+  for (const name of ['Sin anuncios ni compras', 'Funciona sin internet', 'Tú pones el tiempo']) {
     await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
   }
   await expect(page.locator('#palabras li')).not.toHaveCount(0);
-  await expect(page.locator('#preguntas h3')).toHaveCount(6);
 });
 
-test('every vowel clip is served as audio', async ({ request }) => {
-  for (const letter of ['a', 'e', 'i', 'o', 'u']) {
-    for (const i of [0, 1, 2]) {
-      const response = await request.get(`/audio/vowels/${letter}-${i}.mp3`);
-      expect(response.status()).toBe(200);
-      expect((await response.body()).byteLength).toBeGreaterThan(10_000);
-    }
-  }
+test('robots.txt and llms.txt are served for search and AI crawlers', async ({ request }) => {
+  const robots = await (await request.get('/robots.txt')).text();
+  expect(robots).toContain('User-agent: GPTBot');
+  const llms = await request.get('/llms.txt');
+  expect(llms.status()).toBe(200);
+  expect(await llms.text()).toMatch(/^# Volcancito/);
+  expect((await request.get('/llms-full.txt')).status()).toBe(200);
 });
 
-test('the footer links work and credit the voice', async ({ page, request }) => {
+test('the footer links work', async ({ page, request }) => {
   const footer = page.locator('footer');
   await expect(footer.getByRole('link', { name: 'Borrar cuenta' })).toHaveCount(0);
   await expect(footer.getByText('CC BY-SA', { exact: false })).toHaveCount(0);
-  await expect(footer.getByText('ElevenLabs', { exact: false })).toBeAttached();
+  await expect(footer.getByText('ElevenLabs', { exact: false })).toHaveCount(0);
   const hrefs = await footer
     .locator('a[href^="/"]')
     .evaluateAll((links) => links.map((link) => link.getAttribute('href') ?? ''));

@@ -1,65 +1,53 @@
 ---
-import { Image } from 'astro:assets';
 import Art from '../components/Art.astro';
+import ClipPhone from '../components/ClipPhone.astro';
 import Mascot from '../components/Mascot.astro';
+import MomotomboMark from '../components/MomotomboMark.astro';
+import StoreBadges from '../components/StoreBadges.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { faq, vowels } from '../lib/content';
+import { clipFile } from '../lib/clips';
+import { faq, modules, parentPoints } from '../lib/content';
 import { screens } from '../lib/screens';
+import { site } from '../lib/site';
 
-const vowelKeys = [
-  { letter: 'a', field: 'var(--color-yellow)' },
-  { letter: 'e', field: 'var(--color-blue)' },
-  { letter: 'i', field: 'var(--color-green)' },
-  { letter: 'o', field: 'var(--color-teal)' },
-  { letter: 'u', field: 'var(--color-tangerine)' },
-] as const;
+const hasParentsClip = clipFile('papas', 'mp4') !== undefined;
+const screen = Object.fromEntries(screens.map((item) => [item.id, item]));
+const at = (id: string) => {
+  const found = screen[id];
+  if (!found) throw new Error(`Missing screen "${id}"`);
+  return found;
+};
 
-const screenById = Object.fromEntries(screens.map((screen) => [screen.id, screen]));
-const stages = [
+const chapters = [
   {
-    name: 'Escuchar',
-    clause: 'Primero, escucha la letra',
-    body: 'Cada vocal y cada letra vienen con su dibujo. Se toca «Escuchar» y la app dice la palabra.',
-    screen: screenById.vowels,
+    id: 'escuchar',
+    title: 'Escucha, mira y responde',
+    body: ['Cada letra trae dibujo y voz: «A de abeja». Cada acierto suma una estrella.'],
+    tags: ['Vocales', 'Abecedario', 'Sílabas'],
+    field: 'bg-orange',
+    clip: undefined,
+    shot: at('play'),
+    alt: 'Ronda de vocales en Volcancito: un dibujo, la palabra con una letra faltante y tres vocales para elegir.',
   },
   {
-    name: 'Responder',
-    clause: 'Luego, responde la ronda',
-    body: 'Rondas cortas de cinco preguntas, como «¿con qué vocal empieza?». Cada acierto da una estrella.',
-    screen: screenById.play,
+    id: 'trazar',
+    title: 'Traza con el dedo',
+    body: ['Siguen la línea punteada para escribir vocales y números del 1 al 9.'],
+    tags: ['Trazar', 'Números'],
+    field: 'bg-purple/45',
+    clip: 'trazar',
+    shot: at('trazar'),
+    alt: 'Pantalla Trazar: el número 1 con línea punteada para seguir con el dedo.',
   },
   {
-    name: 'Trazar',
-    clause: 'Después, traza con el dedo',
-    body: 'Se sigue la línea punteada para aprender a escribir las vocales y los números del 1 al 9.',
-    screen: screenById.trazar,
-  },
-  {
-    name: 'Armar',
-    clause: 'Al final, arma la oración',
-    body: 'Se ordenan las palabras para formar oraciones cortas, como «El volcán echa humo».',
-    screen: screenById.oraciones,
-  },
-];
-
-const features = [
-  {
-    phrase: 'Sin internet',
-    body: 'Los juegos y el progreso se guardan en el teléfono, así que se puede jugar sin conexión.',
-    field: 'bg-navy text-white',
-    mirror: false,
-  },
-  {
-    phrase: 'Sin anuncios',
-    body: 'Ni anuncios ni enlaces de compra para los niños. Volcancito es gratis, y si algún día cambia, te avisamos antes.',
-    field: 'bg-yellow text-ink',
-    mirror: true,
-  },
-  {
-    phrase: 'Tú pones el tiempo',
-    body: 'En la Zona de papás eliges 15, 30 o 45 minutos al día, o sin límite, y una hora de descanso.',
-    field: 'bg-green text-ink',
-    mirror: false,
+    id: 'oraciones',
+    title: 'Arma la oración',
+    body: ['Ordenan palabras para leer frases como «El volcán echa humo».'],
+    tags: ['Oraciones', 'Memoria', 'Sumas'],
+    field: 'bg-success-bg',
+    clip: 'oraciones',
+    shot: at('oraciones'),
+    alt: 'Juego de oraciones: un volcán y las palabras «El volcán echa humo» en orden.',
   },
 ];
 
@@ -75,307 +63,291 @@ const tiles: Tile[] = [
   { kind: 'letter', glyph: '3', caption: 'Tres', tile: 'bg-green' },
   { kind: 'art', art: 'iguana', caption: 'Iguana', tile: 'bg-success-bg' },
   { kind: 'art', art: 'volcan', caption: 'Momotombo', tile: 'bg-sand' },
-  { kind: 'art', art: 'quesillo', caption: 'Quesillo', tile: 'bg-white' },
   { kind: 'letter', glyph: 'ma', caption: 'Sílabas', tile: 'bg-teal' },
-  { kind: 'art', art: 'xolotlan', caption: 'Xolotlán', tile: 'bg-sand' },
   { kind: 'art', art: 'sacuanjoche', caption: 'Sacuanjoche', tile: 'bg-white' },
   { kind: 'art', art: 'gueguense', caption: 'Güegüense', tile: 'bg-success-bg' },
-  { kind: 'letter', glyph: 'e', caption: 'Vocales', tile: 'bg-yellow' },
-  { kind: 'art', art: 'tucan', caption: 'Tucán', tile: 'bg-white' },
-  { kind: 'art', art: 'iglesia', caption: 'Iglesia', tile: 'bg-sand' },
 ];
 
-const capitalize = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
-const letterTile = 'font-school text-[clamp(3rem,7vw,7rem)] leading-none font-bold';
+const appSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'MobileApplication',
+  name: site.name,
+  url: site.url,
+  description: site.description,
+  applicationCategory: 'EducationalApplication',
+  operatingSystem: 'iOS, iPadOS, Android',
+  inLanguage: 'es',
+  isAccessibleForFree: true,
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  audience: { '@type': 'PeopleAudience', suggestedMinAge: 3, suggestedMaxAge: 8 },
+  educationalUse: 'Aprender a leer, escribir y contar',
+  teaches: modules.map((item) => item.name),
+  countryOfOrigin: { '@type': 'Country', name: 'Nicaragua' },
+  author: { '@type': 'Organization', name: site.studio.name, url: site.studio.url },
+  image: new URL('/og.png', site.url).toString(),
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faq.map((item) => ({
+    '@type': 'Question',
+    name: item.q,
+    acceptedAnswer: { '@type': 'Answer', text: item.a },
+  })),
+};
 ---
 
-<BaseLayout>
-  <section aria-labelledby="titulo" class="pb-24">
+<BaseLayout schema={[appSchema, faqSchema]}>
+  <section aria-labelledby="titulo" class="frame pt-4">
     <div
-      class="grid h-[38svh] grid-cols-3 grid-rows-2 overflow-hidden md:h-[52svh] md:grid-cols-6"
-      aria-hidden="true"
+      class="relative grid items-center gap-10 overflow-hidden rounded-[2.5rem] bg-yellow px-6 pt-12 pb-0 ink-border sm:px-10 lg:grid-cols-[1.15fr_1fr] lg:gap-6 lg:px-16 lg:pt-16"
     >
-      <div class="col-span-2 flex items-end justify-center gap-[6%] overflow-hidden bg-success-bg">
-        <Art id="volcan" size={200} class="drift h-auto w-[44%]" />
-        <Art id="xolotlan" size={160} class="h-auto w-[34%]" />
-      </div>
-      <div class="flex items-center justify-center bg-module-vocales">
-        <span class={letterTile}>a</span>
-      </div>
-      <div class="hidden items-center justify-center bg-white md:flex">
-        <Art id="guardabarranco" size={180} class="h-auto w-[72%]" />
-      </div>
-      <div class="flex items-end justify-center bg-yellow md:row-span-2">
-        <Mascot size={180} hat class="h-auto w-[78%] max-w-56" />
-      </div>
-      <div class="hidden items-center justify-center bg-blue md:flex">
-        <span class={letterTile}>1</span>
-      </div>
-      <div class="flex items-center justify-center bg-sand">
-        <Art id="sacuanjoche" size={180} class="h-auto w-[72%]" />
-      </div>
-      <div class="flex items-center justify-center bg-green">
-        <span class={letterTile}>b</span>
-      </div>
-      <div class="hidden items-center justify-center bg-teal md:flex">
-        <span class={letterTile}>ñ</span>
-      </div>
-      <div class="hidden items-center justify-center bg-white md:flex">
-        <Art id="iglesia" size={180} class="h-auto w-[72%]" />
-      </div>
-      <div class="hidden items-center justify-center bg-tangerine md:flex">
-        <span class={letterTile}>3</span>
-      </div>
-    </div>
-
-    <div class="grid gap-8 frame pt-14 md:pt-20 lg:grid-cols-[42%_1fr] lg:gap-0 lg:pt-24">
-      <div class="order-2 flex flex-col items-start gap-8 lg:order-1 lg:pt-4 lg:pr-10">
-        <p class="max-w-[30ch] text-lead font-medium">
-          Volcancito es una app gratis para niñas y niños de 3 a 8 años: letras, sílabas, números y
-          Nicaragua, con dibujos que hablan y sin anuncios.
+      <div class="flex flex-col items-start gap-7 lg:pb-16">
+        <h1
+          id="titulo"
+          class="text-[clamp(2.75rem,5.6vw,6rem)] leading-[0.95] font-bold tracking-[-0.04em] text-balance"
+        >
+          <span class="mask-line"><span>Aprender a leer y contar, jugando.</span></span>
+        </h1>
+        <p class="max-w-[38ch] text-lead font-medium">
+          App gratis para niñas y niños de 3 a 8 años. Sin anuncios y sin internet.
         </p>
-        <a href="#vocales" class="btn btn-primary">Pruébalo aquí</a>
+        <StoreBadges />
       </div>
-      <h1 id="titulo" class="order-1 text-display font-semibold lg:order-2">
-        <span class="mask-line"><span>Leer y contar,</span></span>
-        <span class="mask-line" style="--line-delay:110ms"><span>jugando</span></span>
-      </h1>
+      <div class="relative mx-auto w-[min(20rem,74vw)] translate-y-6 lg:translate-y-10">
+        <Mascot
+          size={140}
+          hat
+          class="absolute -top-16 -left-20 hidden h-auto w-36 -rotate-6 sm:block"
+        />
+        <ClipPhone
+          clip="hero"
+          screen={at('vowels').src}
+          alt="Volcancito en un teléfono: una ronda de vocales con dibujo, voz y estrellas."
+          eager
+        />
+      </div>
     </div>
   </section>
 
-  <section
-    id="vocales"
-    aria-labelledby="vocales-titulo"
-    class="grid items-center gap-10 overflow-hidden frame py-20 transition-colors duration-300 lg:min-h-[88svh] lg:grid-cols-12 lg:gap-12 lg:py-24"
-    style={`background:${vowelKeys[0].field}`}
-    data-vowel-field
-  >
-    <div class="lg:col-span-4" data-reveal>
-      <h2 id="vocales-titulo" class="text-title font-bold">
-        Toca una <span data-vowel-heading>a</span>
+  <section aria-label="Quién hace Volcancito" class="frame py-8">
+    <p
+      class="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-center text-body font-semibold"
+    >
+      <span>Hecho en Nicaragua por</span>
+      <a href={site.studio.url} class="inline-flex items-center gap-2">
+        <MomotomboMark height={16} />
+        <span class="underline decoration-2 underline-offset-4">{site.studio.name}</span>
+      </a>
+    </p>
+  </section>
+
+  <section id="como" aria-labelledby="como-titulo" class="flex flex-col gap-5 frame pb-5">
+    <div class="rounded-[2.5rem] bg-ink px-6 py-14 text-white sm:px-10 lg:px-16 lg:py-20">
+      <h2 id="como-titulo" class="max-w-[16ch] text-title font-bold" data-reveal>
+        Nueve juegos para aprender a leer y contar
       </h2>
-      <p class="mt-6 max-w-[34ch] text-lead font-medium">
-        Así empieza Volcancito: cada letra con su dibujo y su voz. Toca otra vocal, o la misma otra
-        vez para cambiar de palabra.
+      <p class="mt-6 max-w-[48ch] text-lead font-medium" data-reveal style="--reveal-order:1">
+        Rondas de cinco preguntas con voz. Se juega sin saber leer.
       </p>
-    </div>
-
-    <div
-      data-ui
-      data-reveal
-      style="--reveal-order:1"
-      class="w-full rounded-app-lg bg-white p-5 ink-border sm:p-8 lg:col-span-8 lg:p-10"
-    >
-      <div
-        class="grid items-center gap-6 sm:grid-cols-[1fr_auto] sm:gap-10 lg:grid-cols-[minmax(0,1fr)_auto]"
-      >
-        <p
-          class="text-center font-school text-[clamp(7rem,15vw,14rem)] leading-[0.85] font-bold text-ink"
-          aria-hidden="true"
-          data-vowel-glyph
-        >
-          Aa
-        </p>
-        <div class="flex flex-col items-center gap-4">
-          <div class="rounded-app-md bg-sand p-4">
-            {
-              vowelKeys.map(({ letter }) =>
-                vowels[letter].map((entry, i) => (
-                  <div data-vowel-art={`${letter}-${i}`} hidden={!(letter === 'a' && i === 0)}>
-                    <Art id={entry.art} size={200} class="h-auto w-[clamp(8rem,15vw,13rem)]" />
-                  </div>
-                )),
-              )
-            }
-          </div>
-          <div class="flex items-center gap-3">
-            <p
-              class="font-school text-[clamp(2.5rem,4.5vw,3.75rem)] leading-none font-bold"
-              aria-live="polite"
-              data-vowel-word
-            >
-              {capitalize(vowels.a[0]?.word ?? '')}
-            </p>
-            <button
-              type="button"
-              class="flex size-12 shrink-0 cursor-pointer items-center justify-center rounded-full bg-ink text-white transition-transform hover:scale-105 active:scale-95"
-              aria-label="Escuchar la palabra"
-              data-vowel-listen
-            >
-              <svg viewBox="0 0 24 24" class="size-5" aria-hidden="true"
-                ><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"></path></svg
-              >
-            </button>
-          </div>
-        </div>
-      </div>
-      <div class="mt-8 grid grid-cols-5 gap-2 sm:gap-3" role="group" aria-label="Vocales">
+      <ul class="mt-10 flex flex-wrap gap-2.5" aria-label="Juegos de Volcancito">
         {
-          vowelKeys.map(({ letter, field }, i) => (
-            <button
-              type="button"
-              class="flex min-h-16 cursor-pointer items-center justify-center rounded-app-sm bg-white font-school text-[2rem] font-bold transition-transform duration-100 ink-border hover:-translate-y-0.5 active:translate-y-0.5 aria-pressed:bg-ink aria-pressed:text-white sm:min-h-20 sm:text-[2.5rem]"
-              aria-pressed={i === 0 ? 'true' : 'false'}
-              data-vowel-key={letter}
-              data-field={field}
-              data-words={JSON.stringify(vowels[letter].map((entry) => entry.word))}
+          modules.map((item, i) => (
+            <li
+              class:list={[
+                'rounded-full px-5 py-2.5 text-[1.25rem] font-bold',
+                item.color,
+                item.ink ? 'text-ink' : 'text-white',
+              ]}
+              data-reveal
+              style={`--reveal-order:${i % 5}`}
             >
-              {`${letter.toUpperCase()}${letter}`}
-            </button>
+              {item.name}
+            </li>
           ))
         }
-      </div>
+      </ul>
     </div>
-  </section>
 
-  {
-    features.map((feature, i) => (
-      <section
-        aria-labelledby={`ventaja-${i}`}
-        class={`relative flex min-h-[44svh] flex-col justify-between gap-12 frame py-12 lg:min-h-[56svh] ${feature.field}`}
-      >
-        <p
+    {
+      chapters.map((chapter, i) => (
+        <article
+          id={chapter.id}
+          aria-labelledby={`${chapter.id}-titulo`}
           class:list={[
-            'max-w-[30ch] text-lead font-medium lg:w-[30ch]',
-            feature.mirror ? 'md:mr-auto lg:ml-[8.33%]' : 'md:ml-auto lg:ml-[58.33%]',
+            'grid items-center gap-10 overflow-hidden rounded-[2.5rem] px-6 pt-12 ink-border sm:px-10 lg:grid-cols-2 lg:gap-16 lg:px-16 lg:pt-16',
+            chapter.field,
           ]}
-          data-reveal
         >
-          {feature.body}
-        </p>
-        <h2
-          id={`ventaja-${i}`}
-          class:list={['text-display font-bold', feature.mirror && 'md:text-right']}
-          data-reveal
-          style="--reveal-order:1"
-        >
-          {feature.phrase}
-        </h2>
-      </section>
-    ))
-  }
-
-  <section
-    id="como"
-    aria-labelledby="como-titulo"
-    class="grid lg:min-h-[88svh] lg:grid-cols-2"
-    data-stages
-  >
-    <div
-      class="order-2 flex flex-col justify-center gap-10 paper-dots frame py-16 lg:order-1 lg:py-20"
-    >
-      <h2 id="como-titulo" class="text-title font-bold">Así se juega una partida</h2>
-      <div
-        data-ui
-        class="flex max-w-2xl flex-col gap-2"
-        role="group"
-        aria-label="Pasos de una partida"
-      >
-        {
-          stages.map((stage, i) => (
-            <button
-              type="button"
-              class="group flex cursor-pointer flex-col gap-2 border-l-[6px] border-transparent py-3 pl-5 text-left transition-colors hover:border-sand-dark aria-pressed:border-ink"
-              aria-pressed={i === 0 ? 'true' : 'false'}
-              data-stage-name={i}
-            >
-              <span class="text-[1.75rem] leading-tight font-bold opacity-55 transition-opacity group-hover:opacity-80 group-aria-pressed:opacity-100">
-                {stage.clause}
-              </span>
-              <span class="hidden max-w-[42ch] text-lead group-aria-pressed:block">
-                {stage.body}
-              </span>
-            </button>
-          ))
-        }
-      </div>
-    </div>
-    <div class="order-1 flex items-center justify-center overflow-hidden bg-blue py-16 lg:order-2">
-      <div data-ui class="relative w-[min(21rem,72vw)]">
-        {
-          stages.map((stage, i) =>
-            stage.screen ? (
-              <div
-                class:list={[
-                  'rounded-[2.6rem] bg-ink p-2.5 transition-opacity duration-200',
-                  i > 0 && 'absolute inset-0 opacity-0',
-                ]}
-                data-stage-screen={i}
+          <div class:list={['flex flex-col gap-5 lg:pb-16', i % 2 && 'lg:order-2']}>
+            <ul class="flex flex-wrap gap-2" aria-label="Juegos">
+              {chapter.tags.map((tag) => (
+                <li class="rounded-full bg-paper px-3 py-1 text-note font-bold">{tag}</li>
+              ))}
+            </ul>
+            <h2 id={`${chapter.id}-titulo`} class="text-title font-bold" data-reveal>
+              {chapter.title}
+            </h2>
+            {chapter.body.map((line, j) => (
+              <p
+                class="max-w-[40ch] text-lead font-medium"
+                data-reveal
+                style={`--reveal-order:${j + 1}`}
               >
-                <Image
-                  src={stage.screen.src}
-                  alt={stage.screen.alt}
-                  widths={[340, 680]}
-                  sizes="21rem"
-                  class="block h-auto w-full rounded-[2.1rem]"
-                />
-              </div>
-            ) : null,
-          )
-        }
+                {line}
+              </p>
+            ))}
+          </div>
+          <div class="mx-auto w-[min(19rem,70vw)] translate-y-8" data-reveal>
+            <ClipPhone clip={chapter.clip} screen={chapter.shot.src} alt={chapter.alt} />
+          </div>
+        </article>
+      ))
+    }
+
+    <article
+      id="nicaragua"
+      aria-labelledby="nicaragua-titulo"
+      class="overflow-hidden rounded-[2.5rem] bg-navy px-6 pt-14 text-white ink-border sm:px-10 lg:px-16 lg:pt-20"
+    >
+      <div class="mx-auto flex max-w-3xl flex-col items-center gap-5 text-center">
+        <h2 id="nicaragua-titulo" class="text-title font-bold text-white" data-reveal>
+          Con Nicaragua dentro
+        </h2>
+        <p class="max-w-[46ch] text-lead font-semibold text-white" data-reveal>
+          El guardabarranco, el sacuanjoche, el gallo pinto y el Momotombo, con dibujo y voz.
+        </p>
       </div>
+      <div class="mt-12 flex items-end justify-center gap-3 sm:gap-6" data-reveal>
+        <ClipPhone
+          screen={at('nica-grid').src}
+          alt={at('nica-grid').alt}
+          class="hidden w-[min(15rem,36vw)] translate-y-16 -rotate-6 sm:block"
+        />
+        <ClipPhone
+          clip="nicaragua"
+          screen={at('nicaragua').src}
+          alt={at('nicaragua').alt}
+          class="z-10 w-[min(17rem,70vw)] translate-y-6"
+        />
+        <ClipPhone
+          screen={at('nica-detail').src}
+          alt={at('nica-detail').alt}
+          class="hidden w-[min(15rem,36vw)] translate-y-16 rotate-6 sm:block"
+        />
+      </div>
+    </article>
+  </section>
+
+  <section id="papas" aria-labelledby="papas-titulo" class="frame py-20 lg:py-28">
+    <div class:list={['grid gap-12 lg:gap-16', hasParentsClip && 'lg:grid-cols-[1fr_20rem]']}>
+      <div>
+        <h2 id="papas-titulo" class="max-w-[14ch] text-title font-bold" data-reveal>
+          Tranquilidad para padres
+        </h2>
+        <p class="mt-6 max-w-[44ch] text-lead font-medium" data-reveal style="--reveal-order:1">
+          Para dejarle el teléfono sin estar mirando la pantalla.
+        </p>
+        <ul class:list={['mt-12 grid gap-4 sm:grid-cols-2', !hasParentsClip && 'lg:grid-cols-3']}>
+          {
+            parentPoints.map((point, i) => (
+              <li class="card bg-white" data-reveal style={`--reveal-order:${i % 2}`}>
+                <h3 class="text-[1.375rem] leading-tight font-bold">{point.title}</h3>
+                <p class="mt-2 text-body">{point.body}</p>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+      {
+        hasParentsClip && (
+          <div class="mx-auto w-[min(19rem,70vw)] self-center" data-reveal>
+            <ClipPhone
+              clip="papas"
+              alt="Zona de papás de Volcancito: límite de tiempo diario y perfiles de los niños."
+            />
+          </div>
+        )
+      }
     </div>
   </section>
 
-  <section id="palabras" aria-labelledby="palabras-titulo" class="frame py-2">
-    <ul class="grid grid-cols-2 gap-1.5 md:grid-cols-4 md:gap-2">
-      <li
-        class="col-span-2 flex flex-col justify-end bg-navy p-5 text-white lg:col-span-1 lg:aspect-square lg:p-8"
-      >
+  <section id="palabras" aria-labelledby="palabras-titulo" class="frame pb-20">
+    <ul class="grid grid-cols-2 gap-2 md:grid-cols-4 lg:grid-cols-6">
+      <li class="col-span-2 flex flex-col justify-end rounded-app-lg bg-ink p-6 text-white lg:p-8">
         <h2 id="palabras-titulo" class="text-[2rem] leading-tight font-bold">
           De la a a Nicaragua
         </h2>
         <p class="mt-3 text-body font-medium">
-          Palabras, números, comidas, animales y lugares del país, dibujados para la app.
+          Animales, comidas y lugares del país, dibujados para la app.
         </p>
       </li>
       {
         tiles.map((tile, i) => (
           <li
             class:list={[
-              'relative flex aspect-square flex-col items-center justify-center overflow-hidden',
+              'relative flex aspect-square flex-col items-center justify-center overflow-hidden rounded-app-lg',
               tile.tile,
-              i === tiles.length - 1 && 'hidden lg:flex',
             ]}
             data-reveal
             style={`--reveal-order:${i % 4}`}
           >
             {tile.kind === 'art' && <Art id={tile.art} size={200} class="h-auto w-[58%]" />}
             {tile.kind === 'letter' && (
-              <span class="font-school text-display font-bold" aria-hidden="true">
+              <span
+                class="font-school text-[clamp(3rem,6vw,5.5rem)] leading-none font-bold"
+                aria-hidden="true"
+              >
                 {tile.glyph}
               </span>
             )}
-            {tile.kind !== 'letter' && (
-              <span class:list={['absolute top-4 left-4 text-note font-bold']}>{tile.caption}</span>
-            )}
+            <span class="absolute top-3 left-4 text-note font-bold">{tile.caption}</span>
           </li>
         ))
       }
     </ul>
   </section>
 
-  <section id="preguntas" aria-labelledby="preguntas-titulo">
-    <div class="flex min-h-[24svh] items-end bg-teal frame py-10 lg:min-h-[32svh]">
-      <h2 id="preguntas-titulo" class="text-display font-bold">Preguntas de papás</h2>
+  <section id="preguntas" aria-labelledby="preguntas-titulo" class="frame pb-20">
+    <div class="grid gap-10 lg:grid-cols-[22rem_1fr] lg:gap-16">
+      <div>
+        <h2 id="preguntas-titulo" class="text-title font-bold">Preguntas de padres</h2>
+        <p class="mt-5 text-body">
+          ¿Otra duda? Escríbenos a <a href={`mailto:${site.supportEmail}`} class="text-link"
+            >{site.supportEmail}</a
+          >.
+        </p>
+      </div>
+      <div class="flex flex-col gap-3">
+        {
+          faq.map((item, i) => (
+            <details class="group card bg-white p-0" open={i === 0}>
+              <summary class="flex cursor-pointer list-none items-center justify-between gap-4 px-6 py-5 text-[1.25rem] leading-tight font-bold [&::-webkit-details-marker]:hidden">
+                <h3>{item.q}</h3>
+                <span
+                  class="flex size-9 shrink-0 items-center justify-center rounded-full bg-sand text-2xl leading-none transition-transform group-open:rotate-45"
+                  aria-hidden="true"
+                >
+                  +
+                </span>
+              </summary>
+              <p class="px-6 pb-6 text-body">{item.a}</p>
+            </details>
+          ))
+        }
+      </div>
     </div>
-    {
-      faq.map((item, i) => (
-        <div
-          class:list={[
-            'grid gap-4 frame py-12 md:grid-cols-12 md:py-14',
-            i % 2 ? 'bg-sand' : 'bg-paper',
-          ]}
-        >
-          <h3 class="text-[1.75rem] leading-tight font-bold md:col-span-5" data-reveal>
-            {item.q}
-          </h3>
-          <p class="text-body md:col-span-6 md:col-start-7" data-reveal style="--reveal-order:1">
-            {item.a}
-          </p>
-        </div>
-      ))
-    }
+  </section>
+
+  <section id="descargar" aria-labelledby="descargar-titulo" class="frame pb-6">
+    <div
+      class="relative flex flex-col items-center gap-7 overflow-hidden rounded-[2.5rem] bg-coral px-6 py-16 text-center text-ink ink-border sm:px-10 lg:py-24"
+    >
+      <Mascot size={150} class="h-auto w-32 sm:w-40" />
+      <h2 id="descargar-titulo" class="text-display font-bold">¿Jugamos?</h2>
+      <StoreBadges class="justify-center" />
+    </div>
   </section>
 </BaseLayout>
 
