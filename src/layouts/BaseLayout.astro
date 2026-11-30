@@ -8,12 +8,43 @@ import { site } from '../lib/site';
 interface Props {
   title?: string;
   description?: string;
+  schema?: Record<string, unknown>[];
 }
 
-const { title, description = site.description } = Astro.props;
+const { title, description = site.description, schema = [] } = Astro.props;
 const fullTitle = title ? `${title} · ${site.name}` : site.title;
 const canonical = new URL(Astro.url.pathname, site.url);
 const ogImage = new URL('/og.png', site.url);
+const ogAlt = 'Volcancito, app para aprender a leer y contar jugando.';
+
+const organization = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  '@id': `${site.studio.url}/#organization`,
+  name: site.studio.name,
+  url: site.studio.url,
+  email: site.supportEmail,
+  address: { '@type': 'PostalAddress', addressCountry: 'NI' },
+};
+const website = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: site.name,
+  url: site.url,
+  inLanguage: 'es',
+  publisher: { '@id': `${site.studio.url}/#organization` },
+};
+const breadcrumbs = title
+  ? {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: site.name, item: site.url },
+        { '@type': 'ListItem', position: 2, name: title, item: canonical.toString() },
+      ],
+    }
+  : undefined;
+const graph = [organization, website, breadcrumbs, ...schema].filter(Boolean);
 ---
 
 <!doctype html>
@@ -23,10 +54,19 @@ const ogImage = new URL('/og.png', site.url);
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
+    <meta name="keywords" content={site.keywords.join(', ')} />
+    <meta name="author" content={site.studio.name} />
+    <meta name="application-name" content={site.name} />
+    <meta name="apple-mobile-web-app-title" content={site.name} />
+    <meta name="format-detection" content="telephone=no" />
     <link rel="canonical" href={canonical.toString()} />
-    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="alternate" hreflang="es" href={canonical.toString()} />
+    <link rel="alternate" hreflang="x-default" href={canonical.toString()} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="sitemap" href="/sitemap.xml" />
+    <link rel="alternate" type="text/plain" title="llms.txt" href="/llms.txt" />
     <meta name="theme-color" content="#FBF3E4" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="es_419" />
@@ -35,7 +75,16 @@ const ogImage = new URL('/og.png', site.url);
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical.toString()} />
     <meta property="og:image" content={ogImage.toString()} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={ogAlt} />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage.toString()} />
+    <meta name="twitter:image:alt" content={ogAlt} />
+    <script type="application/ld+json" set:html={JSON.stringify(graph)} />
     <Font cssVariable="--font-lexend" preload />
     <Font cssVariable="--font-andika" />
   </head>
