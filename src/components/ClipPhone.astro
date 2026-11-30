@@ -1,0 +1,59 @@
+---
+import type { ImageMetadata } from 'astro';
+import { Image, getImage } from 'astro:assets';
+import { clipFile } from '../lib/clips';
+
+interface Props {
+  clip?: string;
+  screen?: ImageMetadata;
+  alt: string;
+  eager?: boolean;
+  class?: string;
+}
+
+const { clip, screen, alt, eager = false, class: className } = Astro.props;
+const mp4 = clip && clipFile(clip, 'mp4');
+const webm = mp4 && clip && clipFile(clip, 'webm');
+const poster =
+  (mp4 && clip && clipFile(clip, 'webp')) ??
+  (screen && (await getImage({ src: screen, width: 680, format: 'webp' })).src);
+const show = Boolean(mp4) || screen !== undefined;
+---
+
+{
+  show && (
+    <div
+      class:list={[
+        'rounded-[2.6rem] bg-ink p-2.5 shadow-[8px_10px_0_rgb(42_33_53/0.18)]',
+        className,
+      ]}
+    >
+      {mp4 ? (
+        <video
+          class="block aspect-[9/19.5] h-auto w-full rounded-[2.1rem] bg-white object-cover"
+          muted
+          loop
+          playsinline
+          preload={eager ? 'auto' : 'none'}
+          poster={poster}
+          aria-label={alt}
+          data-clip
+        >
+          {webm && <source src={webm} type="video/webm" />}
+          <source src={mp4} type="video/mp4" />
+        </video>
+      ) : (
+        screen && (
+          <Image
+            src={screen}
+            alt={alt}
+            widths={[340, 680]}
+            sizes="(min-width: 1024px) 21rem, 72vw"
+            class="block h-auto w-full rounded-[2.1rem]"
+            loading={eager ? 'eager' : 'lazy'}
+          />
+        )
+      )}
+    </div>
+  )
+}
