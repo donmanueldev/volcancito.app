@@ -1,8 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 const routes = [
-  { path: '/', heading: 'Aprender a leer y contar, jugando.' },
-  { path: '/pantallas/', heading: 'Pantallas' },
+  { path: '/', heading: 'Aprende a leer jugando' },
   { path: '/ayuda/', heading: 'Ayuda' },
   { path: '/privacidad/', heading: 'Privacidad' },
   { path: '/terminos/', heading: 'Términos de uso' },
@@ -39,7 +38,9 @@ test('unknown paths serve the 404 page', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Esta página se quedó dormida');
 });
 
-test('the removed illustrations page is gone', async ({ page }) => {
-  const response = await page.goto('/ilustraciones/');
-  expect(response?.status()).toBe(404);
-});
+for (const removed of ['/ilustraciones/', '/pantallas/']) {
+  test(`the removed page ${removed} is gone`, async ({ page }) => {
+    const response = await page.goto(removed);
+    expect(response?.status()).toBe(404);
+  });
+}

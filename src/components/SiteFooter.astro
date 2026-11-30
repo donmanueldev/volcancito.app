@@ -21,12 +21,14 @@ const columns = [
       { href: '/#como', label: 'Cómo se juega' },
       { href: '/#papas', label: 'Para padres' },
       { href: '/#palabras', label: 'Nicaragua' },
-      { href: '/pantallas/', label: 'Pantallas' },
     ],
   },
   {
     title: 'Ayuda',
-    links: [{ href: '/ayuda/', label: 'Preguntas y contacto' }],
+    links: [
+      { href: '/ayuda/', label: 'Preguntas y contacto' },
+      { href: '/llms.txt', label: 'Resumen para IA (llms.txt)' },
+    ],
   },
   {
     title: 'Legal',
@@ -58,10 +60,10 @@ const year = new Date().getFullYear();
         columns.map((column) => (
           <div>
             <h2 class="text-note font-bold">{column.title}</h2>
-            <ul class="mt-3 flex flex-col gap-2">
+            <ul class="mt-2 flex flex-col">
               {column.links.map((link) => (
                 <li>
-                  <a href={link.href} class="font-medium text-link">
+                  <a href={link.href} class="inline-block py-1.5 font-medium text-link">
                     {link.label}
                   </a>
                 </li>
