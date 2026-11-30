@@ -1,6 +1,6 @@
 import { robots } from '../pages/robots.txt';
 import { faq } from './content';
-import { llmsFullTxt, llmsTxt } from './llms';
+import { llmsTxt } from './llms';
 
 describe('llms.txt', () => {
   it('starts with the name and a one-line summary', () => {
@@ -9,14 +9,13 @@ describe('llms.txt', () => {
     expect(lines[2]).toMatch(/^> App gratis para niñas y niños de 3 a 8 años/);
   });
 
-  it('links absolute URLs and points to the full version', () => {
+  it('links absolute URLs', () => {
     const text = llmsTxt();
     expect(text).toContain('(https://volcancito.momotombo.dev/privacidad/)');
-    expect(text).toContain('https://volcancito.momotombo.dev/llms-full.txt');
   });
 
-  it('includes every FAQ answer in the full version', () => {
-    const text = llmsFullTxt();
+  it('includes every FAQ answer', () => {
+    const text = llmsTxt();
     for (const item of faq) {
       expect(text).toContain(`### ${item.q}`);
       expect(text).toContain(item.a);

@@ -27,9 +27,6 @@ const summary = () => [
 ];
 
 export const llmsTxt = () =>
-  [...summary(), '', `Versión completa: ${link('/llms-full.txt')}`, ''].join('\n');
-
-export const llmsFullTxt = () =>
   [
     ...summary(),
     '',

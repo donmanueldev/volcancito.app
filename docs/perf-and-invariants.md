@@ -1,6 +1,6 @@
 # Performance, dead code, bug tests and invariants
 
-Base: `16c25bc` (`feature/landing-polish`). Branch: `feature/web-perf-invariants`.
+Base: `41918fe` (`feature/landing-polish`). Measurements were taken against `16c25bc`, before the rebase. Branch: `feature/web-perf-invariants`.
 
 ## How it was measured
 
@@ -8,16 +8,16 @@ Base: `16c25bc` (`feature/landing-polish`). Branch: `feature/web-perf-invariants
 
 ## Results
 
-| Metric (Slow 4G, Pixel 7) | Before  | After   | Change       |
-| ------------------------- | ------- | ------- | ------------ |
-| `/` load event            | 9253 ms | 2226 ms | 4.2x faster  |
-| `/` LCP                   | 1384 ms | 1128 ms | 1.2x faster  |
-| `/` bytes, initial        | 1834 KB | 968 KB  | -47%         |
-| `/` bytes, full scroll    | 1863 KB | 997 KB  | -46%         |
-| `/ayuda/` load event      | 5003 ms | 755 ms  | 6.6x faster  |
-| `/ayuda/` bytes, initial  | 965 KB  | 99 KB   | 9.7x smaller |
-| `dist/` size              | 8747 KB | 6383 KB | -27%         |
-| Tracked repo bytes        | 9.29 MB | ~6.9 MB | -25%         |
+| Metric (Slow 4G, Pixel 7) | Before  | After   | Change                                    |
+| ------------------------- | ------- | ------- | ----------------------------------------- |
+| `/` load event            | 9253 ms | 2226 ms | 4.2x faster                               |
+| `/` LCP                   | 1384 ms | 1128 ms | 1.2x faster                               |
+| `/` bytes, initial        | 1834 KB | 968 KB  | -47%                                      |
+| `/` bytes, full scroll    | 1863 KB | 997 KB  | -46%                                      |
+| `/ayuda/` load event      | 5003 ms | 755 ms  | 6.6x faster                               |
+| `/ayuda/` bytes, initial  | 965 KB  | 99 KB   | 9.7x smaller                              |
+| `dist/` size              | 8747 KB | 4058 KB | -54% (the GIF removal came from upstream) |
+| Tracked repo bytes        | 8.86 MB | 4.35 MB |                                           |
 
 The goal was 100x. The real gains are 4x to 10x. On `/`, 656 KB of the remaining 968 KB is the hero clip (`hero.webm`), which starts playing on load. Going further means a product decision about that clip, such as showing only its poster until the visitor taps or on Save-Data connections.
 
@@ -28,9 +28,10 @@ The goal was 100x. The real gains are 4x to 10x. On `/`, 656 KB of the remaining
 - Duplication: one `pages` list in `site.ts` feeds the sitemap and `llms.txt`. The footer columns moved to `site.ts` and reuse `nav`.
 - Removed `/borrar-cuenta/`: account deletion lives in the app. It is now in the list of pages the e2e suite expects to return 404.
 - Footer link label is now `llms.txt`.
-- `public/_headers` serves `llms.txt`, `llms-full.txt` and `robots.txt` as UTF-8. Production served the first two as `text/plain` with no charset, so browsers showed «TÃº» instead of «Tú».
+- `llms.txt` and `llms-full.txt` are now a single `llms.txt` with the summary, the FAQ and the privacy summary.
+- `public/_headers` serves `llms.txt` and `robots.txt` as UTF-8. Production served `llms.txt` as `text/plain` with no charset, so browsers showed «TÃº» instead of «Tú».
 
-Hand-written code (excluding tests and the measure script) went from 2381 to about 2330 lines. The site was already small, and halving it would delete pages, not dead code. `public/clips/hero.gif` (2.3 MB, 25% of the repo) is not used by any page. It was kept because it may be linked from outside the site. Deleting it would cut tracked bytes by 50%.
+Hand-written code (excluding tests and the measure script) went from 2381 to about 2330 lines. The site was already small, and halving it would delete pages, not dead code. `feature/landing-polish` has since removed `public/clips/hero.gif` (2.3 MB, unused).
 
 ## Bugs found while writing the tests
 
@@ -48,7 +49,7 @@ The web repo has 9 commits. These are its bug fixes:
 | Commit      | Bug                                                      | Test                                                                                                                                                                                     |
 | ----------- | -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `a3d6d02`   | Sitemap and footer links had no trailing slash           | `src/lib/site.property.test.ts`: every internal href is canonical, resolves to a page and anchor, and for any date the sitemap lists every page once with an absolute trailing-slash URL |
-| `6dae313`   | «Zona de papás» copy                                     | Same file: no page, FAQ, legal text or `llms-full.txt` says «papás»                                                                                                                      |
+| `6dae313`   | «Zona de papás» copy                                     | Same file: no page, FAQ, legal text or `llms.txt` says «papás»                                                                                                                           |
 | `8d91c76`   | Small touch targets and sideways scroll on narrow phones | `tests/e2e/layout.property.spec.ts`: random widths from 320 to 1440 px, all pages, no sideways scroll, and header controls at least 44 px tall                                           |
 | `cbeb380`   | Removed `/pantallas/`                                    | Existing e2e 404 check, now also for `/borrar-cuenta/`                                                                                                                                   |
 | this branch | `llms.txt` without charset                               | Every `*.txt` endpoint needs a UTF-8 rule in `public/_headers`                                                                                                                           |
