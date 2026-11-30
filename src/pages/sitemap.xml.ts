@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 import { site } from '../lib/site';
 
-const paths = ['/', '/pantallas/', '/ayuda/', '/privacidad/', '/terminos/', '/borrar-cuenta/'];
+const paths = ['/', '/ayuda/', '/privacidad/', '/terminos/', '/borrar-cuenta/'];
 
 export const GET: APIRoute = () => {
   const lastmod = new Date().toISOString().slice(0, 10);

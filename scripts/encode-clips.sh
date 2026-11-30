@@ -1,21 +1,6 @@
 #!/usr/bin/env bash
-# Encodes raw simulator recordings into the looping landing clips.
-#
-# Usage: scripts/encode-clips.sh <raw-dir> [name ...]
-#   <raw-dir> holds <name>.mp4 recordings (portrait, any resolution).
-#   Without names, every clip in CLIPS below is encoded.
-#
-# Output per clip in public/clips/: <name>.mp4 (H.264, yuv420p, faststart),
-# <name>.webm (VP9) and <name>.webp (poster of the first frame), 720 px wide,
-# no audio, each video at most 1.5 MB. Also public/clips/hero.gif (at most 3 MB).
-#
-# Needs ffmpeg (libx264, libvpx-vp9) and cwebp.
-
 set -euo pipefail
 
-# name  start(s)  length(s)  crossfade(s)
-# The crossfade blends the end of the cut back into its start so the loop has
-# no jump; 0 means the cut already ends where it starts.
 CLIPS=(
   "hero       0.6  8.0  0.6"
   "trazar     1.6  7.2  0.4"
@@ -27,8 +12,6 @@ CLIPS=(
 WIDTH=720
 FPS=30
 MAX_VIDEO_BYTES=$((1500 * 1024))
-MAX_GIF_BYTES=$((3000 * 1024))
-GIF_CLIP=hero
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
 out_dir="$root/public/clips"
@@ -59,7 +42,6 @@ clip_spec() {
   die "unknown clip: $1"
 }
 
-# Cuts, scales and loops the raw recording into a lossless intermediate.
 make_master() {
   local name=$1 start=$2 length=$3 fade=$4
   local src="$raw_dir/$name.mp4" master="$work/$name.mkv"
@@ -107,19 +89,6 @@ encode_poster() {
   cwebp -quiet -q 80 "$png" -o "$dest"
 }
 
-encode_gif() {
-  local master=$1 dest=$2 width palette="$work/palette.png"
-  for width in 480 420 360 320; do
-    local filters="fps=15,scale=$width:-2:flags=lanczos"
-    ffmpeg -v error -y -i "$master" -vf "$filters,palettegen=max_colors=128:stats_mode=diff" "$palette"
-    ffmpeg -v error -y -i "$master" -i "$palette" \
-      -lavfi "$filters[x];[x][1:v]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle" \
-      -loop 0 "$dest"
-    (( $(size_of "$dest") <= MAX_GIF_BYTES )) && { echo "${width}px"; return; }
-  done
-  die "$dest is still over the size limit"
-}
-
 if [[ $# -gt 0 ]]; then
   names=("$@")
 else
@@ -139,9 +108,4 @@ for name in "${names[@]}"; do
   printf '%-10s %5.2fs  mp4 %s (%s)  webm %s (%s)  webp %s\n' "$name" "$duration" \
     "$(kb "$out_dir/$name.mp4")" "$mp4_note" "$(kb "$out_dir/$name.webm")" "$webm_note" \
     "$(kb "$out_dir/$name.webp")"
-
-  if [[ "$name" == "$GIF_CLIP" ]]; then
-    gif_note=$(encode_gif "$master" "$out_dir/$name.gif")
-    printf '%-10s gif %s (%s)\n' "$name" "$(kb "$out_dir/$name.gif")" "$gif_note"
-  fi
 done

@@ -26,9 +26,16 @@ The app repo is the source of truth for the look and the content. `scripts/sync-
 Run `pnpm sync` after changing any of those in the app, and commit the result. Never edit
 `src/generated/` by hand.
 
-Screenshots in `src/assets/screens/` come from a real Android device: open the screen in the app
-and run `scripts/capture-screens.sh <name>` (needs `adb` and ImageMagick). Use a demo profile, not
-a real child's name.
+Screenshots in `src/assets/screens/` are real phone captures, taken with a demo profile, never a
+real child's name.
+
+## App clips
+
+`public/clips/` holds the looping phone clips. Record each screen in a simulator as
+`<raw-dir>/<name>.mp4` and run `scripts/encode-clips.sh <raw-dir> [name ...]` (needs ffmpeg and
+cwebp). Each `CLIPS` entry in the script is `name start length crossfade`, in seconds; the
+crossfade blends the end of the cut into its start so the loop has no jump. It writes
+`<name>.mp4`, `<name>.webm` and a `<name>.webp` poster at 720 px wide. A phone without a clip shows its screenshot instead.
 
 ## Deploy
 

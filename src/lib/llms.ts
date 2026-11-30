@@ -3,7 +3,6 @@ import { site } from './site';
 
 const pages = [
   ['/', 'Inicio: qué es Volcancito, cómo se juega y preguntas de padres'],
-  ['/pantallas/', 'Capturas reales de la app'],
   ['/ayuda/', 'Preguntas frecuentes y contacto'],
   ['/privacidad/', 'Política de privacidad'],
   ['/terminos/', 'Términos de uso'],

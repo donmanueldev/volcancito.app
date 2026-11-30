@@ -1,0 +1,4 @@
+{
+  "*.{js,mjs,ts,astro}": ["eslint --fix --max-warnings=0", "prettier --write"],
+  "!(*.{js,mjs,ts,astro})": "prettier --ignore-unknown --write"
+}
