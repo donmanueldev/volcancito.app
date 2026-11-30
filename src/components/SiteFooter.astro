@@ -3,16 +3,16 @@ import MomotomboMark from './MomotomboMark.astro';
 import { site } from '../lib/site';
 
 const blocks = [
-  { letter: 'V', bg: 'bg-module-vocales', h: 'h-[100%]' },
-  { letter: 'o', bg: 'bg-module-abecedario', h: 'h-[72%]' },
-  { letter: 'l', bg: 'bg-module-numeros', h: 'h-[88%]' },
-  { letter: 'c', bg: 'bg-yellow', h: 'h-[64%]' },
-  { letter: 'a', bg: 'bg-module-silabas', h: 'h-[80%]' },
-  { letter: 'n', bg: 'bg-module-sumas', h: 'h-[70%]' },
-  { letter: 'c', bg: 'bg-module-memoria', h: 'h-[92%]' },
-  { letter: 'i', bg: 'bg-orange', h: 'h-[76%]' },
-  { letter: 't', bg: 'bg-module-abecedario', h: 'h-[86%]' },
-  { letter: 'o', bg: 'bg-module-vocales', h: 'h-[68%]' },
+  { letter: 'V', bg: 'bg-module-vocales', h: 'h-full' },
+  { letter: 'o', bg: 'bg-module-abecedario', h: 'h-7/10' },
+  { letter: 'l', bg: 'bg-module-numeros', h: 'h-7/8' },
+  { letter: 'c', bg: 'bg-yellow', h: 'h-2/3' },
+  { letter: 'a', bg: 'bg-module-silabas', h: 'h-4/5' },
+  { letter: 'n', bg: 'bg-module-sumas', h: 'h-7/10' },
+  { letter: 'c', bg: 'bg-module-memoria', h: 'h-11/12' },
+  { letter: 'i', bg: 'bg-orange', h: 'h-3/4' },
+  { letter: 't', bg: 'bg-module-abecedario', h: 'h-5/6' },
+  { letter: 'o', bg: 'bg-module-vocales', h: 'h-2/3' },
 ];
 const columns = [
   {
@@ -42,11 +42,11 @@ const year = new Date().getFullYear();
 ---
 
 <footer class="paper-dots frame pt-24 pb-10 text-ink">
-  <div class="flex h-[34svh] max-h-80 min-h-40 items-end gap-1" aria-hidden="true">
+  <div class="flex h-40 items-end gap-1 sm:h-64 lg:h-80" aria-hidden="true">
     {
       blocks.map((block) => (
         <span
-          class={`flex flex-1 items-end justify-center pb-[0.12em] font-school text-[clamp(2.5rem,9vw,8.5rem)] leading-none font-bold ${block.bg} ${block.h}`}
+          class={`flex flex-1 items-end justify-center pb-2 font-school text-wordmark font-bold sm:pb-4 ${block.bg} ${block.h}`}
         >
           {block.letter}
         </span>

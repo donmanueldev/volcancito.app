@@ -98,23 +98,20 @@ const faqSchema = {
 <BaseLayout schema={[appSchema, faqSchema]}>
   <section aria-labelledby="titulo" class="frame pt-4">
     <div
-      class="relative grid items-center gap-10 overflow-hidden rounded-[2.5rem] bg-yellow px-6 pt-12 pb-0 ink-border sm:px-10 lg:grid-cols-[1.4fr_1fr] lg:gap-6 lg:px-16 lg:pt-16"
+      class="relative grid items-center gap-10 overflow-hidden rounded-card bg-yellow px-6 pt-12 pb-0 ink-border sm:px-10 lg:grid-cols-5 lg:gap-6 lg:px-16 lg:pt-16"
     >
-      <div class="flex flex-col items-start gap-7 lg:pb-16">
-        <h1
-          id="titulo"
-          class="text-[clamp(2.75rem,6.6vw,7.5rem)] leading-[0.92] font-bold tracking-[-0.045em]"
-        >
+      <div class="flex flex-col items-start gap-7 lg:col-span-3 lg:pb-16">
+        <h1 id="titulo" class="text-hero font-bold">
           <span class="mask-line"><span>Aprende a leer</span></span>
           <span class="mask-line" style="--line-delay:90ms"><span>jugando</span></span>
         </h1>
-        <p class="max-w-[38ch] text-lead font-medium">
+        <p class="max-w-copy text-lead font-medium">
           App gratis para que niñas y niños de 3 a 8 años aprendan a leer y a contar. Sin anuncios y
           sin internet.
         </p>
         <StoreBadges />
       </div>
-      <div class="relative mx-auto w-[min(20rem,74vw)] translate-y-6 lg:translate-y-10">
+      <div class="relative mx-auto w-phone-hero translate-y-6 lg:col-span-2 lg:translate-y-10">
         <Mascot
           size={140}
           hat
@@ -143,9 +140,9 @@ const faqSchema = {
   </section>
 
   <section id="como" aria-labelledby="como-titulo" class="flex flex-col gap-5 frame pb-5">
-    <div class="rounded-[2.5rem] bg-ink px-6 py-14 text-white sm:px-10 lg:px-16 lg:py-20">
+    <div class="rounded-card bg-ink px-6 py-14 text-white sm:px-10 lg:px-16 lg:py-20">
       <h2 id="como-titulo" class="text-title font-bold" data-reveal>Nueve juegos en una app</h2>
-      <p class="mt-6 max-w-[48ch] text-lead font-medium" data-reveal style="--reveal-order:1">
+      <p class="mt-6 max-w-copy text-lead font-medium" data-reveal style="--reveal-order:1">
         Rondas de cinco preguntas con voz. Se juega sin saber leer.
       </p>
       <ul class="mt-10 flex flex-wrap gap-2.5" aria-label="Juegos de Volcancito">
@@ -153,7 +150,7 @@ const faqSchema = {
           modules.map((item, i) => (
             <li
               class:list={[
-                'rounded-full px-5 py-2.5 text-[1.25rem] font-bold',
+                'rounded-full px-5 py-2.5 text-lead font-bold',
                 item.color,
                 item.ink ? 'text-ink' : 'text-white',
               ]}
@@ -173,7 +170,7 @@ const faqSchema = {
           id={chapter.id}
           aria-labelledby={`${chapter.id}-titulo`}
           class:list={[
-            'grid items-center gap-10 overflow-hidden rounded-[2.5rem] px-6 pt-12 ink-border sm:px-10 lg:grid-cols-2 lg:gap-16 lg:px-16 lg:pt-16',
+            'grid items-center gap-10 overflow-hidden rounded-card px-6 pt-12 ink-border sm:px-10 lg:grid-cols-2 lg:gap-16 lg:px-16 lg:pt-16',
             chapter.field,
           ]}
         >
@@ -183,7 +180,7 @@ const faqSchema = {
             </h2>
             {chapter.body.map((line, j) => (
               <p
-                class="max-w-[40ch] text-lead font-medium"
+                class="max-w-copy text-lead font-medium"
                 data-reveal
                 style={`--reveal-order:${j + 1}`}
               >
@@ -191,7 +188,7 @@ const faqSchema = {
               </p>
             ))}
           </div>
-          <div class="mx-auto w-[min(19rem,70vw)] translate-y-8" data-reveal>
+          <div class="mx-auto w-phone translate-y-8" data-reveal>
             <ClipPhone clip={chapter.clip} screen={chapter.shot.src} alt={chapter.alt} />
           </div>
         </article>
@@ -201,13 +198,13 @@ const faqSchema = {
     <article
       id="nicaragua"
       aria-labelledby="nicaragua-titulo"
-      class="overflow-hidden rounded-[2.5rem] bg-navy px-6 pt-14 text-white ink-border sm:px-10 lg:px-16 lg:pt-20"
+      class="overflow-hidden rounded-card bg-navy px-6 pt-14 text-white ink-border sm:px-10 lg:px-16 lg:pt-20"
     >
       <div class="mx-auto flex max-w-3xl flex-col items-center gap-5 text-center">
         <h2 id="nicaragua-titulo" class="text-title font-bold text-white" data-reveal>
           Con Nicaragua dentro
         </h2>
-        <p class="max-w-[46ch] text-lead font-semibold text-white" data-reveal>
+        <p class="max-w-copy text-lead font-semibold text-white" data-reveal>
           El guardabarranco, el sacuanjoche, el gallo pinto y el Momotombo, con dibujo y voz.
         </p>
       </div>
@@ -215,37 +212,37 @@ const faqSchema = {
         <ClipPhone
           screen={at('nica-grid').src}
           alt={at('nica-grid').alt}
-          class="hidden w-[min(15rem,36vw)] translate-y-16 -rotate-6 sm:block"
+          class="hidden w-phone-side translate-y-16 -rotate-6 sm:block"
         />
         <ClipPhone
           clip="nicaragua"
           screen={at('nicaragua').src}
           alt={at('nicaragua').alt}
-          class="z-10 w-[min(17rem,70vw)] translate-y-6"
+          class="z-10 w-phone-center translate-y-6"
         />
         <ClipPhone
           screen={at('nica-detail').src}
           alt={at('nica-detail').alt}
-          class="hidden w-[min(15rem,36vw)] translate-y-16 rotate-6 sm:block"
+          class="hidden w-phone-side translate-y-16 rotate-6 sm:block"
         />
       </div>
     </article>
   </section>
 
   <section id="papas" aria-labelledby="papas-titulo" class="frame py-20 lg:py-28">
-    <div class:list={['grid gap-12 lg:gap-16', hasParentsClip && 'lg:grid-cols-[1fr_20rem]']}>
-      <div>
-        <h2 id="papas-titulo" class="max-w-[14ch] text-title font-bold" data-reveal>
+    <div class:list={['grid gap-12 lg:gap-16', hasParentsClip && 'lg:grid-cols-3']}>
+      <div class:list={[hasParentsClip && 'lg:col-span-2']}>
+        <h2 id="papas-titulo" class="max-w-headline text-title font-bold" data-reveal>
           Tranquilidad para padres
         </h2>
-        <p class="mt-6 max-w-[44ch] text-lead font-medium" data-reveal style="--reveal-order:1">
+        <p class="mt-6 max-w-copy text-lead font-medium" data-reveal style="--reveal-order:1">
           Para dejarle el teléfono sin estar mirando la pantalla.
         </p>
         <ul class:list={['mt-12 grid gap-4 sm:grid-cols-2', !hasParentsClip && 'lg:grid-cols-3']}>
           {
             parentPoints.map((point, i) => (
               <li class="card bg-white" data-reveal style={`--reveal-order:${i % 2}`}>
-                <h3 class="text-[1.5rem] leading-tight font-bold">{point.title}</h3>
+                <h3 class="text-heading font-bold">{point.title}</h3>
                 <p class="mt-2 text-body">{point.body}</p>
               </li>
             ))
@@ -254,7 +251,7 @@ const faqSchema = {
       </div>
       {
         hasParentsClip && (
-          <div class="mx-auto w-[min(19rem,70vw)] self-center" data-reveal>
+          <div class="mx-auto w-phone self-center" data-reveal>
             <ClipPhone
               clip="papas"
               alt="Zona de padres de Volcancito: límite de tiempo diario y perfiles de los niños."
@@ -268,9 +265,7 @@ const faqSchema = {
   <section id="palabras" aria-labelledby="palabras-titulo" class="frame pb-20">
     <ul class="grid grid-cols-2 gap-2 md:grid-cols-4 lg:grid-cols-6">
       <li class="col-span-2 flex flex-col justify-end rounded-app-lg bg-ink p-6 text-white lg:p-8">
-        <h2 id="palabras-titulo" class="text-[2rem] leading-tight font-bold">
-          De la a a Nicaragua
-        </h2>
+        <h2 id="palabras-titulo" class="text-subtitle font-bold">De la a a Nicaragua</h2>
         <p class="mt-3 text-body font-medium">
           Animales, comidas y lugares del país, dibujados para la app.
         </p>
@@ -285,12 +280,9 @@ const faqSchema = {
             data-reveal
             style={`--reveal-order:${i % 4}`}
           >
-            {tile.kind === 'art' && <Art id={tile.art} size={200} class="h-auto w-[58%]" />}
+            {tile.kind === 'art' && <Art id={tile.art} size={200} class="h-auto w-3/5" />}
             {tile.kind === 'letter' && (
-              <span
-                class="font-school text-[clamp(3rem,6vw,5.5rem)] leading-none font-bold"
-                aria-hidden="true"
-              >
+              <span class="font-school text-tile font-bold" aria-hidden="true">
                 {tile.glyph}
               </span>
             )}
@@ -304,7 +296,7 @@ const faqSchema = {
   </section>
 
   <section id="preguntas" aria-labelledby="preguntas-titulo" class="frame pb-20">
-    <div class="grid gap-10 lg:grid-cols-[22rem_1fr] lg:gap-16">
+    <div class="grid gap-10 lg:grid-cols-3 lg:gap-16">
       <div>
         <h2 id="preguntas-titulo" class="text-title font-bold">Preguntas de padres</h2>
         <p class="mt-5 text-body">
@@ -313,11 +305,11 @@ const faqSchema = {
           >.
         </p>
       </div>
-      <div class="flex flex-col gap-3">
+      <div class="flex flex-col gap-3 lg:col-span-2">
         {
           faq.map((item, i) => (
             <details class="group card bg-white p-0" open={i === 0}>
-              <summary class="flex cursor-pointer list-none items-center justify-between gap-4 px-6 py-5 text-[1.25rem] leading-tight font-bold [&::-webkit-details-marker]:hidden">
+              <summary class="flex cursor-pointer list-none items-center justify-between gap-4 px-6 py-5 text-lead leading-tight font-bold [&::-webkit-details-marker]:hidden">
                 <h3>{item.q}</h3>
                 <span
                   class="flex size-9 shrink-0 items-center justify-center rounded-full bg-sand text-2xl leading-none transition-transform group-open:rotate-45"
@@ -326,7 +318,7 @@ const faqSchema = {
                   +
                 </span>
               </summary>
-              <p class="max-w-[60ch] px-6 pb-6 text-body">{item.a}</p>
+              <p class="max-w-prose px-6 pb-6 text-body">{item.a}</p>
             </details>
           ))
         }
@@ -336,7 +328,7 @@ const faqSchema = {
 
   <section id="descargar" aria-labelledby="descargar-titulo" class="frame pb-6">
     <div
-      class="relative flex flex-col items-center gap-7 overflow-hidden rounded-[2.5rem] bg-coral px-6 py-16 text-center text-ink ink-border sm:px-10 lg:py-24"
+      class="relative flex flex-col items-center gap-7 overflow-hidden rounded-card bg-coral px-6 py-16 text-center text-ink ink-border sm:px-10 lg:py-24"
     >
       <Mascot size={150} class="h-auto w-32 sm:w-40" />
       <h2 id="descargar-titulo" class="text-display font-bold">¿Jugamos?</h2>
