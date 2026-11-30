@@ -112,7 +112,7 @@ export function sync(appDir, outDir = ROOT) {
     join(generated, 'art.json'),
     normalizeArt(JSON.parse(read('src/content/data/art.json'))),
   );
-  for (const file of ['legal.json', 'vowels.json']) {
+  for (const file of ['legal.json']) {
     copyFileSync(join(appDir, 'src/content/data', file), join(generated, file));
   }
 
@@ -132,11 +132,6 @@ export function sync(appDir, outDir = ROOT) {
       join(fonts, `${file}.ttf`),
     );
   }
-
-  const publicDir = join(outDir, 'public');
-  mkdirSync(publicDir, { recursive: true });
-  copyFileSync(join(appDir, 'assets/images/favicon.png'), join(publicDir, 'favicon.png'));
-  copyFileSync(join(appDir, 'assets/images/icon.png'), join(publicDir, 'apple-touch-icon.png'));
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
