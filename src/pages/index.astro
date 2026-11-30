@@ -23,7 +23,6 @@ const chapters = [
     id: 'escuchar',
     title: 'Escucha, mira y responde',
     body: ['Cada letra trae dibujo y voz: «A de abeja». Cada acierto suma una estrella.'],
-    tags: ['Vocales', 'Abecedario', 'Sílabas'],
     field: 'bg-orange',
     clip: undefined,
     shot: at('play'),
@@ -33,7 +32,6 @@ const chapters = [
     id: 'trazar',
     title: 'Traza con el dedo',
     body: ['Siguen la línea punteada para escribir vocales y números del 1 al 9.'],
-    tags: ['Trazar', 'Números'],
     field: 'bg-purple/45',
     clip: 'trazar',
     shot: at('trazar'),
@@ -43,7 +41,6 @@ const chapters = [
     id: 'oraciones',
     title: 'Arma la oración',
     body: ['Ordenan palabras para leer frases como «El volcán echa humo».'],
-    tags: ['Oraciones', 'Memoria', 'Sumas'],
     field: 'bg-success-bg',
     clip: 'oraciones',
     shot: at('oraciones'),
@@ -101,17 +98,19 @@ const faqSchema = {
 <BaseLayout schema={[appSchema, faqSchema]}>
   <section aria-labelledby="titulo" class="frame pt-4">
     <div
-      class="relative grid items-center gap-10 overflow-hidden rounded-[2.5rem] bg-yellow px-6 pt-12 pb-0 ink-border sm:px-10 lg:grid-cols-[1.15fr_1fr] lg:gap-6 lg:px-16 lg:pt-16"
+      class="relative grid items-center gap-10 overflow-hidden rounded-[2.5rem] bg-yellow px-6 pt-12 pb-0 ink-border sm:px-10 lg:grid-cols-[1.4fr_1fr] lg:gap-6 lg:px-16 lg:pt-16"
     >
       <div class="flex flex-col items-start gap-7 lg:pb-16">
         <h1
           id="titulo"
-          class="text-[clamp(2.75rem,5.6vw,6rem)] leading-[0.95] font-bold tracking-[-0.04em] text-balance"
+          class="text-[clamp(2.75rem,6.6vw,7.5rem)] leading-[0.92] font-bold tracking-[-0.045em]"
         >
-          <span class="mask-line"><span>Aprender a leer y contar, jugando.</span></span>
+          <span class="mask-line"><span>Aprende a leer</span></span>
+          <span class="mask-line" style="--line-delay:90ms"><span>jugando</span></span>
         </h1>
         <p class="max-w-[38ch] text-lead font-medium">
-          App gratis para niñas y niños de 3 a 8 años. Sin anuncios y sin internet.
+          App gratis para que niñas y niños de 3 a 8 años aprendan a leer y a contar. Sin anuncios y
+          sin internet.
         </p>
         <StoreBadges />
       </div>
@@ -145,9 +144,7 @@ const faqSchema = {
 
   <section id="como" aria-labelledby="como-titulo" class="flex flex-col gap-5 frame pb-5">
     <div class="rounded-[2.5rem] bg-ink px-6 py-14 text-white sm:px-10 lg:px-16 lg:py-20">
-      <h2 id="como-titulo" class="max-w-[16ch] text-title font-bold" data-reveal>
-        Nueve juegos para aprender a leer y contar
-      </h2>
+      <h2 id="como-titulo" class="text-title font-bold" data-reveal>Nueve juegos en una app</h2>
       <p class="mt-6 max-w-[48ch] text-lead font-medium" data-reveal style="--reveal-order:1">
         Rondas de cinco preguntas con voz. Se juega sin saber leer.
       </p>
@@ -181,11 +178,6 @@ const faqSchema = {
           ]}
         >
           <div class:list={['flex flex-col gap-5 lg:pb-16', i % 2 && 'lg:order-2']}>
-            <ul class="flex flex-wrap gap-2" aria-label="Juegos">
-              {chapter.tags.map((tag) => (
-                <li class="rounded-full bg-paper px-3 py-1 text-note font-bold">{tag}</li>
-              ))}
-            </ul>
             <h2 id={`${chapter.id}-titulo`} class="text-title font-bold" data-reveal>
               {chapter.title}
             </h2>
@@ -253,7 +245,7 @@ const faqSchema = {
           {
             parentPoints.map((point, i) => (
               <li class="card bg-white" data-reveal style={`--reveal-order:${i % 2}`}>
-                <h3 class="text-[1.375rem] leading-tight font-bold">{point.title}</h3>
+                <h3 class="text-[1.5rem] leading-tight font-bold">{point.title}</h3>
                 <p class="mt-2 text-body">{point.body}</p>
               </li>
             ))
@@ -302,7 +294,9 @@ const faqSchema = {
                 {tile.glyph}
               </span>
             )}
-            <span class="absolute top-3 left-4 text-note font-bold">{tile.caption}</span>
+            {tile.kind === 'art' && (
+              <span class="absolute top-3 left-4 text-note font-bold">{tile.caption}</span>
+            )}
           </li>
         ))
       }
@@ -332,7 +326,7 @@ const faqSchema = {
                   +
                 </span>
               </summary>
-              <p class="px-6 pb-6 text-body">{item.a}</p>
+              <p class="max-w-[60ch] px-6 pb-6 text-body">{item.a}</p>
             </details>
           ))
         }

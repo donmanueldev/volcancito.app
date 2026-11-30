@@ -127,22 +127,10 @@
     animation: rise 900ms cubic-bezier(0.16, 1, 0.3, 1) both;
     animation-delay: var(--line-delay, 0ms);
   }
-  .drift {
-    animation: drift 18s ease-in-out infinite alternate;
-  }
 }
 
 @keyframes rise {
   from {
     transform: translateY(105%);
-  }
-}
-
-@keyframes drift {
-  from {
-    transform: scale(1.04) translateX(0);
-  }
-  to {
-    transform: scale(1.12) translateX(-2%);
   }
 }

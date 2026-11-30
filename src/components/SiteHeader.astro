@@ -5,9 +5,9 @@ import { nav } from '../lib/site';
 
 <header class="sticky top-0 z-40 frame pt-3">
   <div
-    class="flex min-h-16 items-center gap-2 rounded-full bg-paper/90 py-2 pr-2 pl-3 shadow-[0_6px_24px_rgb(42_33_53/0.08)] backdrop-blur-md ink-border"
+    class="relative flex min-h-16 items-center gap-1 rounded-full bg-paper py-2 pr-2 pl-3 shadow-[0_6px_24px_rgb(42_33_53/0.08)] ink-border"
   >
-    <a href="/" class="flex shrink-0 items-center pr-2" aria-label="Volcancito, inicio">
+    <a href="/" class="flex min-w-0 items-center pr-1" aria-label="Volcancito, inicio">
       <Logo size={48} class="h-9 w-auto sm:h-12" />
     </a>
     <nav aria-label="Principal" class="mx-auto hidden items-center gap-1 lg:flex">
@@ -22,10 +22,43 @@ import { nav } from '../lib/site';
         ))
       }
     </nav>
+    <details class="group ml-auto lg:hidden" data-menu>
+      <summary
+        class="flex min-h-11 cursor-pointer list-none items-center rounded-full px-3 font-bold transition-colors hover:bg-sand sm:px-4 [&::-webkit-details-marker]:hidden"
+      >
+        <span class="group-open:hidden">Menú</span>
+        <span class="hidden group-open:inline">Cerrar</span>
+      </summary>
+      <nav
+        aria-label="Principal móvil"
+        class="absolute inset-x-0 top-[calc(100%+0.5rem)] flex flex-col gap-1 rounded-app-lg bg-paper p-3 shadow-[0_12px_32px_rgb(42_33_53/0.16)] ink-border"
+      >
+        {
+          nav.map((item) => (
+            <a
+              href={item.href}
+              class="flex min-h-12 items-center rounded-app-sm px-4 text-lead font-semibold transition-colors hover:bg-sand"
+            >
+              {item.label}
+            </a>
+          ))
+        }
+      </nav>
+    </details>
     <a
       href="/#descargar"
-      class="ml-auto flex min-h-11 items-center rounded-full bg-ink px-4 font-bold whitespace-nowrap text-paper transition-transform hover:scale-[1.03] active:scale-[0.98] sm:px-5 lg:ml-0"
+      class="flex min-h-11 shrink-0 items-center rounded-full bg-ink px-3.5 font-bold whitespace-nowrap text-paper transition-transform hover:scale-[1.03] active:scale-[0.98] sm:px-5 lg:ml-0"
       >Muy pronto</a
     >
   </div>
 </header>
+
+<script>
+  const menu = document.querySelector<HTMLDetailsElement>('[data-menu]');
+  menu?.addEventListener('click', (event) => {
+    if ((event.target as HTMLElement).closest('a')) menu.open = false;
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && menu?.open) menu.open = false;
+  });
+</script>

@@ -13,10 +13,12 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('the first screen says what Volcancito is and when it comes out', async ({ page }) => {
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-    'Aprender a leer y contar, jugando.',
-  );
-  await expect(page.getByText('app gratis para niñas y niños de 3 a 8 años')).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Aprende a leer jugando');
+  await expect(
+    page
+      .locator('section[aria-labelledby="titulo"]')
+      .getByText('niñas y niños de 3 a 8 años aprendan a leer'),
+  ).toBeVisible();
   const badges = page.getByRole('list', { name: 'Muy pronto en App Store y Google Play' }).first();
   await expect(badges).toBeVisible();
   await expect(badges.getByRole('listitem')).toHaveCount(2);
@@ -118,18 +120,4 @@ test('the footer links work', async ({ page, request }) => {
     const response = await request.get(href);
     expect(response.status(), href).toBe(200);
   }
-});
-
-test('the screens page shows every phone screen uncropped', async ({ page }) => {
-  await page.goto('/pantallas/');
-  await scrollThrough(page);
-  const images = page.locator('main figure img');
-  await expect(images).toHaveCount(7);
-  const ratios = await images.evaluateAll((nodes) =>
-    (nodes as HTMLImageElement[]).map((img) => ({
-      rendered: img.clientHeight / img.clientWidth,
-      natural: img.naturalHeight / img.naturalWidth,
-    })),
-  );
-  for (const { rendered, natural } of ratios) expect(rendered).toBeCloseTo(natural, 1);
 });

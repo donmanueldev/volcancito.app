@@ -22,12 +22,7 @@ const show = Boolean(mp4) || screen !== undefined;
 
 {
   show && (
-    <div
-      class:list={[
-        'rounded-[2.6rem] bg-ink p-2.5 shadow-[8px_10px_0_rgb(42_33_53/0.18)]',
-        className,
-      ]}
-    >
+    <div class:list={['rounded-[2.6rem] bg-ink p-2.5', className]}>
       {mp4 ? (
         <video
           class="block aspect-[9/19.5] h-auto w-full rounded-[2.1rem] bg-white object-cover"
