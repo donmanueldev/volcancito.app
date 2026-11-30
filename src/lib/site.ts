@@ -26,3 +26,34 @@ export const nav = [
   { href: '/#palabras', label: 'Nicaragua' },
   { href: '/#preguntas', label: 'Preguntas' },
 ] as const;
+
+export const footerColumns = [
+  {
+    title: 'La app',
+    links: nav.filter((item) => item.href !== '/#preguntas'),
+  },
+  {
+    title: 'Ayuda',
+    links: [
+      { href: '/ayuda/', label: 'Preguntas y contacto' },
+      { href: '/llms.txt', label: 'llms.txt' },
+    ],
+  },
+  {
+    title: 'Legal',
+    links: [
+      { href: '/privacidad/', label: 'Privacidad' },
+      { href: '/terminos/', label: 'Términos de uso' },
+    ],
+  },
+] as const;
+
+export const pages = [
+  { path: '/', label: 'Inicio: qué es Volcancito, cómo se juega y preguntas de padres' },
+  { path: '/ayuda/', label: 'Preguntas frecuentes y contacto' },
+  { path: '/privacidad/', label: 'Política de privacidad' },
+  { path: '/terminos/', label: 'Términos de uso' },
+  { path: '/borrar-cuenta/', label: 'Cómo borrar la cuenta y los datos' },
+] as const;
+
+export const absoluteUrl = (path: string) => new URL(path, site.url).toString();

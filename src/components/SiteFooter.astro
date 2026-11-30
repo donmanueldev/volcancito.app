@@ -1,6 +1,6 @@
 ---
 import MomotomboMark from './MomotomboMark.astro';
-import { site } from '../lib/site';
+import { footerColumns, site } from '../lib/site';
 
 const blocks = [
   { letter: 'V', bg: 'bg-module-vocales', h: 'h-full' },
@@ -13,30 +13,6 @@ const blocks = [
   { letter: 'i', bg: 'bg-orange', h: 'h-3/4' },
   { letter: 't', bg: 'bg-module-abecedario', h: 'h-5/6' },
   { letter: 'o', bg: 'bg-module-vocales', h: 'h-2/3' },
-];
-const columns = [
-  {
-    title: 'La app',
-    links: [
-      { href: '/#como', label: 'Cómo se juega' },
-      { href: '/#papas', label: 'Para padres' },
-      { href: '/#palabras', label: 'Nicaragua' },
-    ],
-  },
-  {
-    title: 'Ayuda',
-    links: [
-      { href: '/ayuda/', label: 'Preguntas y contacto' },
-      { href: '/llms.txt', label: 'Resumen para IA (llms.txt)' },
-    ],
-  },
-  {
-    title: 'Legal',
-    links: [
-      { href: '/privacidad/', label: 'Privacidad' },
-      { href: '/terminos/', label: 'Términos de uso' },
-    ],
-  },
 ];
 const year = new Date().getFullYear();
 ---
@@ -57,7 +33,7 @@ const year = new Date().getFullYear();
   <div class="mt-14 grid gap-10 lg:grid-cols-12">
     <nav aria-label="Pie de página" class="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:col-span-8">
       {
-        columns.map((column) => (
+        footerColumns.map((column) => (
           <div>
             <h2 class="text-note font-bold">{column.title}</h2>
             <ul class="mt-2 flex flex-col">
@@ -83,5 +59,5 @@ const year = new Date().getFullYear();
       </a>
     </div>
   </div>
-  <p class="mt-12 text-note">© {year} Momotombo Devs</p>
+  <p class="mt-12 text-note">© {year} {site.studio.name}</p>
 </footer>

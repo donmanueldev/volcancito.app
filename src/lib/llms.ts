@@ -1,15 +1,5 @@
 import { faq, legal, modules, parentPoints } from './content';
-import { site } from './site';
-
-const pages = [
-  ['/', 'Inicio: qué es Volcancito, cómo se juega y preguntas de padres'],
-  ['/ayuda/', 'Preguntas frecuentes y contacto'],
-  ['/privacidad/', 'Política de privacidad'],
-  ['/terminos/', 'Términos de uso'],
-  ['/borrar-cuenta/', 'Cómo borrar la cuenta y los datos'],
-] as const;
-
-const link = (path: string) => new URL(path, site.url).toString();
+import { absoluteUrl as link, pages, site } from './site';
 
 const summary = () => [
   `# ${site.name}`,
@@ -28,7 +18,7 @@ const summary = () => [
   '',
   '## Páginas',
   '',
-  ...pages.map(([path, label]) => `- [${label}](${link(path)})`),
+  ...pages.map(({ path, label }) => `- [${label}](${link(path)})`),
   '',
   '## Contacto',
   '',
