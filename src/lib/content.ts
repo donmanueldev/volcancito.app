@@ -34,7 +34,7 @@ export const parentPoints = [
     body: 'Cada hermano con sus estrellas y su álbum.',
   },
   {
-    title: 'Zona de papás con candado',
+    title: 'Zona de padres con candado',
     body: 'Se abre resolviendo una multiplicación.',
   },
   {
@@ -70,11 +70,11 @@ export const faq = [
   },
   {
     q: '¿Cómo agrego a otro niño?',
-    a: 'En la Zona de papás, baja hasta Perfiles y toca «+ Agregar niño». Cada niño tiene su propio progreso.',
+    a: 'En la Zona de padres, baja hasta Perfiles y toca «+ Agregar niño». Cada niño tiene su propio progreso.',
   },
   {
     q: '¿Cómo cambio el tiempo de juego?',
-    a: 'En la Zona de papás, en «Límite diario», elige 15, 30 o 45 minutos, o sin límite. También puedes activar la hora de descanso.',
+    a: 'En la Zona de padres, en «Límite diario», elige 15, 30 o 45 minutos, o sin límite. También puedes activar la hora de descanso.',
   },
   {
     q: '¿Cómo borro los datos?',
