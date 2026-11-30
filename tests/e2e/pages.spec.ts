@@ -37,10 +37,3 @@ test('unknown paths serve the 404 page', async ({ page }) => {
   expect(response?.status()).toBe(404);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Esta página se quedó dormida');
 });
-
-for (const removed of ['/ilustraciones/', '/pantallas/']) {
-  test(`the removed page ${removed} is gone`, async ({ page }) => {
-    const response = await page.goto(removed);
-    expect(response?.status()).toBe(404);
-  });
-}

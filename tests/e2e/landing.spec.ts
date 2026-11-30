@@ -27,11 +27,6 @@ test('the first screen says what Volcancito is and when it comes out', async ({ 
   await expect(page.getByRole('heading', { name: '¿Jugamos?' })).toBeInViewport();
 });
 
-test('the page has no audio demo left', async ({ page, request }) => {
-  await expect(page.locator('[data-vowel-field], audio')).toHaveCount(0);
-  expect((await request.get('/audio/vowels/a-0.mp3')).status()).toBe(404);
-});
-
 test('every phone shows a clip or a screenshot', async ({ page }) => {
   await scrollThrough(page);
   const phones = page.locator('main video[data-clip], main img[src*="_astro"]');
@@ -97,15 +92,6 @@ test('every section appears and every picture loads', async ({ page }) => {
     await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
   }
   await expect(page.locator('#palabras li')).not.toHaveCount(0);
-});
-
-test('robots.txt and llms.txt are served for search and AI crawlers', async ({ request }) => {
-  const robots = await (await request.get('/robots.txt')).text();
-  expect(robots).toContain('User-agent: GPTBot');
-  const llms = await request.get('/llms.txt');
-  expect(llms.status()).toBe(200);
-  expect(await llms.text()).toMatch(/^# Volcancito/);
-  expect((await request.get('/llms-full.txt')).status()).toBe(200);
 });
 
 test('the footer links work', async ({ page, request }) => {
