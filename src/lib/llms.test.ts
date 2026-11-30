@@ -9,6 +9,12 @@ describe('llms.txt', () => {
     expect(lines[2]).toMatch(/^> App gratis para niñas y niños de 3 a 8 años/);
   });
 
+  it('dates every build so a cached copy is never reused', () => {
+    expect(llmsTxt('2026-11-30').split('\n')[4]).toBe('Actualizado: 2026-11-30');
+    expect(llmsFullTxt('2026-11-30')).toContain('Actualizado: 2026-11-30');
+    expect(llmsTxt('2026-11-30')).not.toBe(llmsTxt('2026-12-01'));
+  });
+
   it('links absolute URLs and points to the full version', () => {
     const text = llmsTxt();
     expect(text).toContain('(https://volcancito.momotombo.dev/privacidad/)');
