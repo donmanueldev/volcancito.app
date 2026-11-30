@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 const routes = [
-  { path: '/', heading: 'Leer y contar, jugando' },
+  { path: '/', heading: 'Aprender a leer y contar, jugando.' },
   { path: '/pantallas/', heading: 'Pantallas' },
   { path: '/ayuda/', heading: 'Ayuda' },
   { path: '/privacidad/', heading: 'Privacidad' },
