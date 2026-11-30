@@ -4,7 +4,7 @@ import fc from 'fast-check';
 import { sitemap } from '../pages/sitemap.xml';
 import { CLIPS, CLIP_FORMATS, clipFile } from './clips';
 import { faq, legal, parentPoints } from './content';
-import { llmsTxt } from './llms';
+import { llmsFullTxt, llmsTxt } from './llms';
 import { absoluteUrl, footerColumns, nav, pages, site } from './site';
 
 const ROOT = process.cwd();
@@ -109,7 +109,7 @@ describe('bug 6dae313: the parents area is called «Zona de padres»', () => {
     legal.terms.html,
     legal.privacy.html,
     ...legal.privacy.summary,
-    llmsTxt(),
+    llmsFullTxt(),
     ...readdirSync(PAGE_DIR)
       .filter((file) => file.endsWith('.astro'))
       .map((file) => readFileSync(join(PAGE_DIR, file), 'utf8')),

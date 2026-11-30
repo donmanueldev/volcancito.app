@@ -5,6 +5,7 @@ const routes = [
   { path: '/ayuda/', heading: 'Ayuda' },
   { path: '/privacidad/', heading: 'Privacidad' },
   { path: '/terminos/', heading: 'Términos de uso' },
+  { path: '/borrar-cuenta/', heading: 'Borrar cuenta' },
 ];
 
 for (const route of routes) {

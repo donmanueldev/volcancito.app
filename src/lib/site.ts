@@ -53,6 +53,7 @@ export const pages = [
   { path: '/ayuda/', label: 'Preguntas frecuentes y contacto' },
   { path: '/privacidad/', label: 'Política de privacidad' },
   { path: '/terminos/', label: 'Términos de uso' },
+  { path: '/borrar-cuenta/', label: 'Cómo borrar la cuenta y los datos' },
 ] as const;
 
 export const absoluteUrl = (path: string) => new URL(path, site.url).toString();

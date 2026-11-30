@@ -26,10 +26,9 @@ The goal was 100x. The real gains are 4x to 10x. On `/`, 656 KB of the remaining
 - Fonts: the six TTF files (2.3 MB, Andika Bold alone was 658 KB on every page through the footer) are now Latin-subset WOFF2 (85 KB for the five used). Andika Regular was never rendered (every `font-school` use is bold) and is gone. `pnpm sync` now subsets with `uvx pyftsubset` (fonttools), so it needs `uv` on PATH.
 - Dead assets: four screenshots that were never shown (each of those phones plays a clip) and the `existsSync` fallback that chose between a clip and a screenshot. `ClipPhone` now takes either a typed `clip` or a `screen`.
 - Duplication: one `pages` list in `site.ts` feeds the sitemap and `llms.txt`. The footer columns moved to `site.ts` and reuse `nav`.
-- Removed `/borrar-cuenta/`: account deletion lives in the app. It is now in the list of pages the e2e suite expects to return 404.
+- `/borrar-cuenta/` stays: Google Play requires a web URL where users can request account deletion, even though the app also offers it.
 - Footer link label is now `llms.txt`.
-- `llms.txt` and `llms-full.txt` are now a single `llms.txt` with the summary, the FAQ and the privacy summary.
-- `public/_headers` serves `llms.txt` and `robots.txt` as UTF-8. Production served `llms.txt` as `text/plain` with no charset, so browsers showed «TÃº» instead of «Tú».
+- `public/_headers` serves `llms.txt`, `llms-full.txt` and `robots.txt` as UTF-8. Production served the `llms` files as `text/plain` with no charset, so browsers showed «TÃº» instead of «Tú».
 
 Hand-written code (excluding tests and the measure script) went from 2381 to about 2330 lines. The site was already small, and halving it would delete pages, not dead code. `feature/landing-polish` has since removed `public/clips/hero.gif` (2.3 MB, unused).
 
@@ -49,9 +48,9 @@ The web repo has 9 commits. These are its bug fixes:
 | Commit      | Bug                                                      | Test                                                                                                                                                                                     |
 | ----------- | -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `a3d6d02`   | Sitemap and footer links had no trailing slash           | `src/lib/site.property.test.ts`: every internal href is canonical, resolves to a page and anchor, and for any date the sitemap lists every page once with an absolute trailing-slash URL |
-| `6dae313`   | «Zona de papás» copy                                     | Same file: no page, FAQ, legal text or `llms.txt` says «papás»                                                                                                                           |
+| `6dae313`   | «Zona de papás» copy                                     | Same file: no page, FAQ, legal text or `llms-full.txt` says «papás»                                                                                                                      |
 | `8d91c76`   | Small touch targets and sideways scroll on narrow phones | `tests/e2e/layout.property.spec.ts`: random widths from 320 to 1440 px, all pages, no sideways scroll, and header controls at least 44 px tall                                           |
-| `cbeb380`   | Removed `/pantallas/`                                    | Existing e2e 404 check, now also for `/borrar-cuenta/`                                                                                                                                   |
+| `cbeb380`   | Removed `/pantallas/`                                    | No test: upstream dropped the 404 check for removed pages                                                                                                                                |
 | this branch | `llms.txt` without charset                               | Every `*.txt` endpoint needs a UTF-8 rule in `public/_headers`                                                                                                                           |
 
 Mutation check: changing `/ayuda/` back to `/ayuda` and reintroducing «Zona de papás» each make exactly one test fail.
