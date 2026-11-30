@@ -82,7 +82,7 @@
 
 @layer components {
   .btn {
-    @apply inline-flex min-h-13 cursor-pointer items-center justify-center gap-2 rounded-full px-7 text-body font-bold whitespace-nowrap text-ink ink-border;
+    @apply inline-flex min-h-13 max-w-full cursor-pointer items-center justify-center gap-2 rounded-full px-7 text-center text-body font-bold [overflow-wrap:anywhere] text-ink ink-border;
     box-shadow: 4px 5px 0 var(--color-ink);
     transition:
       transform 120ms ease-out,
