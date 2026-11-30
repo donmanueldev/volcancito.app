@@ -1,14 +1,43 @@
 import { info } from 'node:console';
 import process from 'node:process';
+import { spawnSync } from 'node:child_process';
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const DEFAULT_STROKE = 3;
+const FONT_FILES = [
+  ['lexend', '400Regular', 'Lexend_400Regular'],
+  ['lexend', '500Medium', 'Lexend_500Medium'],
+  ['lexend', '600SemiBold', 'Lexend_600SemiBold'],
+  ['lexend', '700Bold', 'Lexend_700Bold'],
+  ['andika', '700Bold', 'Andika_700Bold'],
+];
+export const LATIN_UNICODES =
+  'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD';
+
+function subsetFont(source, dest) {
+  const result = spawnSync(
+    'uvx',
+    [
+      '--quiet',
+      '--from',
+      'fonttools[woff]',
+      'pyftsubset',
+      source,
+      `--unicodes=${LATIN_UNICODES}`,
+      '--layout-features=*',
+      '--flavor=woff2',
+      `--output-file=${dest}`,
+    ],
+    { stdio: 'inherit' },
+  );
+  if (result.status !== 0) throw new Error(`Could not subset ${source} (needs uv's uvx on PATH)`);
+}
 
 function objectBody(source, name) {
-  const match = source.match(new RegExp(`const ${name}[^=]*=\\s*\\{([\\s\\S]*?)\\}`));
+  const match = source.match(new RegExp(`const ${name}\\b[^=]*=\\s*\\{([\\s\\S]*?)\\}`));
   if (!match) throw new Error(`Could not find "${name}" in the app source`);
   return match[1];
 }
@@ -118,18 +147,10 @@ export function sync(appDir, outDir = ROOT) {
 
   const fonts = join(outDir, 'src/assets/fonts');
   mkdirSync(fonts, { recursive: true });
-  const fontFiles = [
-    ['lexend', '400Regular', 'Lexend_400Regular'],
-    ['lexend', '500Medium', 'Lexend_500Medium'],
-    ['lexend', '600SemiBold', 'Lexend_600SemiBold'],
-    ['lexend', '700Bold', 'Lexend_700Bold'],
-    ['andika', '400Regular', 'Andika_400Regular'],
-    ['andika', '700Bold', 'Andika_700Bold'],
-  ];
-  for (const [family, weight, file] of fontFiles) {
-    copyFileSync(
+  for (const [family, weight, file] of FONT_FILES) {
+    subsetFont(
       join(appDir, 'node_modules/@expo-google-fonts', family, weight, `${file}.ttf`),
-      join(fonts, `${file}.ttf`),
+      join(fonts, `${file}.woff2`),
     );
   }
 }

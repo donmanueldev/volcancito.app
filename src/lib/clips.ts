@@ -1,7 +1,5 @@
-import { existsSync } from 'node:fs';
-import { join } from 'node:path';
+export const CLIPS = ['hero', 'trazar', 'oraciones', 'nicaragua', 'papas'] as const;
+export type ClipId = (typeof CLIPS)[number];
+export const CLIP_FORMATS = ['webm', 'mp4', 'webp'] as const;
 
-const clipDir = join(process.cwd(), 'public/clips');
-
-export const clipFile = (id: string, ext: 'mp4' | 'webm' | 'webp') =>
-  existsSync(join(clipDir, `${id}.${ext}`)) ? `/clips/${id}.${ext}` : undefined;
+export const clipFile = (id: ClipId, ext: (typeof CLIP_FORMATS)[number]) => `/clips/${id}.${ext}`;
