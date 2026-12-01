@@ -8,7 +8,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import type { ComponentProps } from 'astro/types';
 import { faq, modules, parentPoints } from '../lib/content';
 import { screens } from '../lib/screens';
-import { site } from '../lib/site';
+import { liveStoreUrls, site } from '../lib/site';
 
 type Chapter = {
   id: string;
@@ -82,6 +82,7 @@ const appSchema = {
   countryOfOrigin: { '@type': 'Country', name: 'Nicaragua' },
   author: { '@type': 'Organization', name: site.studio.name, url: site.studio.url },
   image: new URL('/og.png', site.url).toString(),
+  ...(liveStoreUrls.length > 0 && { downloadUrl: liveStoreUrls }),
 };
 
 const faqSchema = {

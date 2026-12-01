@@ -20,6 +20,21 @@ export const site = {
   studio: { name: 'Momotombo Devs', url: 'https://momotombo.dev' },
 } as const;
 
+export type StoreId = 'appStore' | 'googlePlay';
+
+export const stores: Record<StoreId, { name: string; url: string | null; live: boolean }> = {
+  appStore: { name: 'App Store', url: null, live: false },
+  googlePlay: {
+    name: 'Google Play',
+    url: 'https://play.google.com/store/apps/details?id=dev.momotombo.app.volcancito',
+    live: false,
+  },
+};
+
+export const liveStoreUrls = Object.values(stores)
+  .filter((store) => store.live && store.url)
+  .map((store) => store.url as string);
+
 export const nav = [
   { href: '/#como', label: 'Cómo se juega' },
   { href: '/#papas', label: 'Para padres' },
