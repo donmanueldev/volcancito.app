@@ -3,7 +3,7 @@ export const site = {
   url: 'https://volcancito.app',
   title: 'Volcancito · App para aprender a leer y contar, jugando',
   description:
-    'App gratis para niñas y niños de 3 a 8 años: vocales, letras, sílabas, números y Nicaragua en juegos cortos con voz. Sin anuncios, sin compras y sin internet.',
+    'App gratis para niñas y niños de 3 a 8 años: vocales, letras, sílabas, números y Nicaragua en juegos cortos con voz. Sin anuncios y funciona sin internet.',
   keywords: [
     'app para aprender a leer',
     'aprender a leer y contar',
