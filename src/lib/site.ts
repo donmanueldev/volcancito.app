@@ -17,7 +17,17 @@ export const site = {
     'app educativa Nicaragua',
   ],
   supportEmail: 'soporte@momotombo.dev',
-  studio: { name: 'Momotombo Devs', url: 'https://momotombo.dev' },
+  studio: {
+    name: 'Momotombo Devs',
+    url: 'https://momotombo.dev',
+    logo: 'https://momotombo.dev/isotipo.svg',
+    sameAs: [
+      'https://www.instagram.com/momotombo.dev/',
+      'https://www.linkedin.com/company/momotombodevs',
+      'https://x.com/momotombodevs',
+      'https://github.com/momotombodevs',
+    ],
+  },
 } as const;
 
 export type StoreId = 'appStore' | 'googlePlay';
