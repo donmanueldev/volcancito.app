@@ -1,6 +1,6 @@
 export const site = {
   name: 'Volcancito',
-  url: 'https://volcancito.momotombo.dev',
+  url: 'https://volcancito.app',
   title: 'Volcancito · App para aprender a leer y contar, jugando',
   description:
     'App gratis para niñas y niños de 3 a 8 años: vocales, letras, sílabas, números y Nicaragua en juegos cortos con voz. Sin anuncios, sin compras y sin internet.',

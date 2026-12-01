@@ -3,9 +3,16 @@
   "name": "volcancito-web",
   "account_id": "23e3c82d95addb84aa9ebb639d1f3315",
   "compatibility_date": "2026-11-01",
+  "main": "./src/worker/index.ts",
   "assets": {
     "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": true,
     "not_found_handling": "404-page",
   },
-  "routes": [{ "pattern": "volcancito.momotombo.dev", "custom_domain": true }],
+  "routes": [
+    { "pattern": "volcancito.app", "custom_domain": true },
+    { "pattern": "www.volcancito.app", "custom_domain": true },
+    { "pattern": "volcancito.momotombo.dev", "custom_domain": true },
+  ],
 }

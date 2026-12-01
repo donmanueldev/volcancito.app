@@ -42,7 +42,7 @@ tied to answers.
 
 **Landing on their phone (20 min)**
 
-- Open volcancito.momotombo.dev and say nothing for 5 seconds, then hide it: «¿Qué es esto? ¿Para
+- Open volcancito.app and say nothing for 5 seconds, then hide it: «¿Qué es esto? ¿Para
   quién es? ¿Cuánto cuesta?»
 - Let them scroll freely, thinking aloud. Note where they stop, re-read or skip.
 - «¿Qué te haría instalarla? ¿Qué te haría dudar?»

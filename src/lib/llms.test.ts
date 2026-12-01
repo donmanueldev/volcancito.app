@@ -17,8 +17,8 @@ describe('llms.txt', () => {
 
   it('links absolute URLs and points to the full version', () => {
     const text = llmsTxt();
-    expect(text).toContain('(https://volcancito.momotombo.dev/privacidad/)');
-    expect(text).toContain('https://volcancito.momotombo.dev/llms-full.txt');
+    expect(text).toContain('(https://volcancito.app/privacidad/)');
+    expect(text).toContain('https://volcancito.app/llms-full.txt');
   });
 
   it('includes every FAQ answer in the full version', () => {
@@ -43,6 +43,6 @@ describe('robots.txt', () => {
     ]) {
       expect(text).toContain(`User-agent: ${bot}\nAllow: /`);
     }
-    expect(text).toContain('Sitemap: https://volcancito.momotombo.dev/sitemap.xml');
+    expect(text).toContain('Sitemap: https://volcancito.app/sitemap.xml');
   });
 });

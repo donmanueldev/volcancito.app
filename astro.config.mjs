@@ -3,7 +3,7 @@ import { defineConfig, fontProviders } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
-  site: 'https://volcancito.momotombo.dev',
+  site: 'https://volcancito.app',
   output: 'static',
   trailingSlash: 'ignore',
   compressHTML: true,
