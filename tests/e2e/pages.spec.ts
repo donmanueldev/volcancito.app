@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 const routes = [
-  { path: '/', heading: 'Aprende a leer jugando' },
+  { path: '/', heading: 'Su primera app para leer, con palabras de Nicaragua' },
   { path: '/ayuda/', heading: 'Ayuda' },
   { path: '/privacidad/', heading: 'Privacidad' },
   { path: '/terminos/', heading: 'Términos de uso' },

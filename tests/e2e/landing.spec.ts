@@ -13,7 +13,9 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('the first screen says what Volcancito is and when it comes out', async ({ page }) => {
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Aprende a leer jugando');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+    'Su primera app para leer, con palabras de Nicaragua',
+  );
   await expect(
     page
       .locator('section[aria-labelledby="titulo"]')

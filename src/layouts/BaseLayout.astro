@@ -23,12 +23,15 @@ const organization = {
   '@id': `${site.studio.url}/#organization`,
   name: site.studio.name,
   url: site.studio.url,
+  logo: site.studio.logo,
+  sameAs: site.studio.sameAs,
   email: site.supportEmail,
   address: { '@type': 'PostalAddress', addressCountry: 'NI' },
 };
 const website = {
   '@context': 'https://schema.org',
   '@type': 'WebSite',
+  '@id': `${site.url}/#website`,
   name: site.name,
   url: site.url,
   inLanguage: 'es',
