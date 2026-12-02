@@ -64,6 +64,18 @@
     outline: 3px solid var(--color-ink);
     outline-offset: 3px;
   }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  a,
+  button,
+  summary {
+    touch-action: manipulation;
+  }
 }
 
 @utility paper-dots {
