@@ -24,13 +24,38 @@ function initPosters() {
 function initClips() {
   const clips = [...document.querySelectorAll<HTMLVideoElement>('video[data-clip]')];
   if (clips.length === 0 || !('IntersectionObserver' in window)) return;
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const pausedByUser = new WeakSet<HTMLVideoElement>();
+
+  for (const video of clips) {
+    const toggle = video.parentElement?.querySelector<HTMLButtonElement>('[data-clip-toggle]');
+    if (reducedMotion) pausedByUser.add(video);
+    if (!toggle) continue;
+    const sync = () => {
+      toggle.dataset.state = video.paused ? 'paused' : 'playing';
+      toggle.setAttribute('aria-label', video.paused ? 'Reproducir video' : 'Pausar video');
+    };
+    video.addEventListener('play', sync);
+    video.addEventListener('pause', sync);
+    toggle.addEventListener('click', () => {
+      if (video.paused) {
+        pausedByUser.delete(video);
+        video.play().catch(() => undefined);
+      } else {
+        pausedByUser.add(video);
+        video.pause();
+      }
+    });
+    sync();
+    toggle.hidden = false;
+  }
+
   const observer = new IntersectionObserver(
     (entries) => {
       for (const entry of entries) {
         const video = entry.target as HTMLVideoElement;
-        if (entry.isIntersecting) video.play().catch(() => undefined);
-        else video.pause();
+        if (!entry.isIntersecting) video.pause();
+        else if (!pausedByUser.has(video)) video.play().catch(() => undefined);
       }
     },
     { threshold: 0.25 },

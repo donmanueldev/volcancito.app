@@ -121,3 +121,35 @@ test('clips below the fold wait to load their poster', async ({ page }) => {
   expect(lazy.length).toBeGreaterThan(0);
   for (const poster of lazy) expect(poster).toBeNull();
 });
+
+test('every looping clip can be paused and played again', async ({ page }) => {
+  const hero = page.locator('section[aria-labelledby="titulo"]');
+  const video = hero.locator('video[data-clip]');
+  const pause = hero.getByRole('button', { name: 'Pausar video' });
+  await expect(pause).toBeVisible();
+  await expect.poll(() => video.evaluate((el: HTMLVideoElement) => el.paused)).toBe(false);
+
+  await pause.click();
+  await expect.poll(() => video.evaluate((el: HTMLVideoElement) => el.paused)).toBe(true);
+  const play = hero.getByRole('button', { name: 'Reproducir video' });
+  await expect(play).toBeVisible();
+
+  await play.click();
+  await expect.poll(() => video.evaluate((el: HTMLVideoElement) => el.paused)).toBe(false);
+  await expect(hero.getByRole('button', { name: 'Pausar video' })).toBeVisible();
+  expect(await page.locator('button[data-clip-toggle]').count()).toBe(
+    await page.locator('video[data-clip]').count(),
+  );
+});
+
+test.describe('with reduced motion', () => {
+  test.use({ reducedMotion: 'reduce' });
+
+  test('clips stay still and offer a play button', async ({ page }) => {
+    const hero = page.locator('section[aria-labelledby="titulo"]');
+    await expect(hero.getByRole('button', { name: 'Reproducir video' })).toBeVisible();
+    expect(
+      await hero.locator('video[data-clip]').evaluate((el: HTMLVideoElement) => el.paused),
+    ).toBe(true);
+  });
+});

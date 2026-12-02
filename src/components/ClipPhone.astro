@@ -10,23 +10,51 @@ type Props = { alt: string; eager?: boolean; class?: string } & (
 const { clip, screen, alt, eager = false, class: className } = Astro.props;
 ---
 
-<div class:list={['rounded-phone bg-ink p-2.5', className]}>
+<div class:list={['relative rounded-phone bg-ink p-2.5', className]}>
   {
     clip ? (
-      <video
-        class="block aspect-phone h-auto w-full rounded-screen bg-white object-cover"
-        muted
-        loop
-        playsinline
-        preload={eager ? 'auto' : 'none'}
-        poster={eager ? clipFile(clip, 'webp') : undefined}
-        data-poster={eager ? undefined : clipFile(clip, 'webp')}
-        aria-label={alt}
-        data-clip
-      >
-        <source src={clipFile(clip, 'webm')} type="video/webm" />
-        <source src={clipFile(clip, 'mp4')} type="video/mp4" />
-      </video>
+      <>
+        <video
+          class="block aspect-phone h-auto w-full rounded-screen bg-white object-cover"
+          muted
+          loop
+          playsinline
+          preload={eager ? 'auto' : 'none'}
+          poster={eager ? clipFile(clip, 'webp') : undefined}
+          data-poster={eager ? undefined : clipFile(clip, 'webp')}
+          aria-label={alt}
+          data-clip
+        >
+          <source src={clipFile(clip, 'webm')} type="video/webm" />
+          <source src={clipFile(clip, 'mp4')} type="video/mp4" />
+        </video>
+        <button
+          type="button"
+          class="group absolute top-3.5 right-3.5 flex size-9 items-center justify-center rounded-full bg-ink/75 text-white transition-[background-color,transform] after:absolute after:-inset-1 hover:bg-ink active:scale-95"
+          aria-label="Pausar video"
+          data-clip-toggle
+          data-state="playing"
+          hidden
+        >
+          <svg
+            viewBox="0 0 24 24"
+            class="size-4 group-data-[state=paused]:hidden"
+            aria-hidden="true"
+          >
+            <path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor" />
+          </svg>
+          <svg
+            viewBox="0 0 24 24"
+            class="hidden size-4 group-data-[state=paused]:block"
+            aria-hidden="true"
+          >
+            <path
+              d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"
+              fill="currentColor"
+            />
+          </svg>
+        </button>
+      </>
     ) : (
       screen && (
         <Image
