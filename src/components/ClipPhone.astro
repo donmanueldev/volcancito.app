@@ -19,7 +19,8 @@ const { clip, screen, alt, eager = false, class: className } = Astro.props;
         loop
         playsinline
         preload={eager ? 'auto' : 'none'}
-        poster={clipFile(clip, 'webp')}
+        poster={eager ? clipFile(clip, 'webp') : undefined}
+        data-poster={eager ? undefined : clipFile(clip, 'webp')}
         aria-label={alt}
         data-clip
       >

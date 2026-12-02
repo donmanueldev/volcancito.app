@@ -1,3 +1,26 @@
+function initPosters() {
+  const videos = [...document.querySelectorAll<HTMLVideoElement>('video[data-poster]')];
+  const show = (video: HTMLVideoElement) => {
+    video.poster = video.dataset.poster ?? '';
+    delete video.dataset.poster;
+  };
+  if (!('IntersectionObserver' in window)) {
+    videos.forEach(show);
+    return;
+  }
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        show(entry.target as HTMLVideoElement);
+        observer.unobserve(entry.target);
+      }
+    },
+    { rootMargin: '800px 0px' },
+  );
+  videos.forEach((video) => observer.observe(video));
+}
+
 function initClips() {
   const clips = [...document.querySelectorAll<HTMLVideoElement>('video[data-clip]')];
   if (clips.length === 0 || !('IntersectionObserver' in window)) return;
@@ -34,5 +57,6 @@ function initReveal() {
 
 export function initLanding() {
   initReveal();
+  initPosters();
   initClips();
 }

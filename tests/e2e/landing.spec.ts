@@ -109,3 +109,15 @@ test('the footer links work', async ({ page, request }) => {
     expect(response.status(), href).toBe(200);
   }
 });
+
+test('clips below the fold wait to load their poster', async ({ page }) => {
+  const lazy = await page
+    .locator('video[data-clip]')
+    .evaluateAll((videos) =>
+      (videos as HTMLVideoElement[])
+        .filter((video) => video.getBoundingClientRect().top > 2 * innerHeight)
+        .map((video) => video.getAttribute('poster')),
+    );
+  expect(lazy.length).toBeGreaterThan(0);
+  for (const poster of lazy) expect(poster).toBeNull();
+});
