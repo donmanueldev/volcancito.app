@@ -18,12 +18,11 @@ export type ArtShape =
 
 export const ART = artJson as Record<string, ArtShape[]>;
 const PALETTE = paletteJson as Record<string, string>;
-const INK = PALETTE.ink ?? '#2A2135';
 
 export function paint(fill: string) {
   return fill === 'none' ? 'none' : (PALETTE[fill] ?? fill);
 }
 
 export function outline(stroke: number) {
-  return stroke > 0 ? { stroke: INK, 'stroke-width': stroke } : { stroke: 'none' };
+  return stroke > 0 ? { stroke: 'var(--color-ink)', 'stroke-width': stroke } : { stroke: 'none' };
 }

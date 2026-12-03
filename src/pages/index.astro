@@ -10,27 +10,27 @@ import { faq, modules, parentPoints } from '../lib/content';
 import { screens } from '../lib/screens';
 import { liveStoreUrls, site } from '../lib/site';
 
-type Chapter = {
+type Lesson = {
   id: string;
+  module: (typeof modules)[number]['name'];
   title: string;
-  body: string[];
-  field: string;
+  body: string;
   phone: ComponentProps<typeof ClipPhone>;
 };
 
-const chapters: Chapter[] = [
+const lessons: Lesson[] = [
   {
     id: 'escuchar',
+    module: 'Vocales',
     title: 'Escucha, mira y responde',
-    body: ['Cada letra trae dibujo y voz: «A de abeja». Cada acierto suma una estrella.'],
-    field: 'bg-orange',
+    body: 'Cada letra trae dibujo y voz: «A de abeja». Cada acierto suma una estrella.',
     phone: { screen: screens.play.src, alt: screens.play.alt },
   },
   {
     id: 'trazar',
+    module: 'Trazar',
     title: 'Escribe con el dedo',
-    body: ['Siguen la línea punteada para escribir vocales y números del 1 al 9.'],
-    field: 'bg-purple/45',
+    body: 'Siguen la línea punteada para escribir vocales y números del 1 al 9.',
     phone: {
       clip: 'trazar',
       alt: 'Pantalla Trazar: el número 1 con línea punteada para seguir con el dedo.',
@@ -38,9 +38,9 @@ const chapters: Chapter[] = [
   },
   {
     id: 'oraciones',
+    module: 'Oraciones',
     title: 'Arma la oración',
-    body: ['Ordenan palabras para leer frases como «El volcán echa humo».'],
-    field: 'bg-success-bg',
+    body: 'Ordenan palabras para leer frases como «El volcán echa humo».',
     phone: {
       clip: 'oraciones',
       alt: 'Juego de oraciones: un volcán y las palabras «El volcán echa humo» en orden.',
@@ -48,21 +48,17 @@ const chapters: Chapter[] = [
   },
 ];
 
-type Tile =
-  | { kind: 'letter'; glyph: string; caption: string; tile: string }
-  | { kind: 'art'; art: string; caption: string; tile: string };
-
-const tiles: Tile[] = [
-  { kind: 'art', art: 'abeja', caption: 'Abeja', tile: 'bg-white' },
-  { kind: 'letter', glyph: 'ñ', caption: 'Ñandú', tile: 'bg-blue' },
-  { kind: 'art', art: 'guardabarranco', caption: 'Guardabarranco', tile: 'bg-white' },
-  { kind: 'art', art: 'gallo-pinto', caption: 'Gallo pinto', tile: 'bg-sand' },
-  { kind: 'letter', glyph: '3', caption: 'Tres', tile: 'bg-green' },
-  { kind: 'art', art: 'iguana', caption: 'Iguana', tile: 'bg-success-bg' },
-  { kind: 'art', art: 'volcan', caption: 'Momotombo', tile: 'bg-sand' },
-  { kind: 'letter', glyph: 'ma', caption: 'Sílabas', tile: 'bg-teal' },
-  { kind: 'art', art: 'sacuanjoche', caption: 'Sacuanjoche', tile: 'bg-white' },
-  { kind: 'art', art: 'gueguense', caption: 'Güegüense', tile: 'bg-success-bg' },
+const words = [
+  { art: 'guardabarranco', name: 'Guardabarranco' },
+  { art: 'sacuanjoche', name: 'Sacuanjoche' },
+  { art: 'gallo-pinto', name: 'Gallo pinto' },
+  { art: 'volcan', name: 'Momotombo' },
+  { art: 'quesillo', name: 'Quesillo' },
+  { art: 'gueguense', name: 'Güegüense' },
+  { art: 'mono-congo', name: 'Mono congo' },
+  { art: 'lapa-roja', name: 'Lapa roja' },
+  { art: 'malinche', name: 'Malinche' },
+  { art: 'xolotlan', name: 'Xolotlán' },
 ];
 
 const appSchema = {
@@ -98,241 +94,237 @@ const faqSchema = {
 };
 ---
 
-<BaseLayout schema={[appSchema, faqSchema]}>
-  <section aria-labelledby="titulo" class="frame pt-4">
-    <div
-      class="relative grid items-center gap-10 overflow-hidden rounded-card bg-yellow px-6 pt-12 pb-0 ink-border sm:px-10 lg:grid-cols-5 lg:gap-6 lg:px-16 lg:pt-16"
-    >
-      <div class="flex flex-col items-start gap-7 lg:col-span-3 lg:pb-16">
-        <h1 id="titulo" class="text-hero font-bold">
-          <span class="mask-line"><span>Su primera app para leer,</span></span>
-          <span class="mask-line" style="--line-delay:90ms"
-            ><span>con palabras de Nicaragua</span></span
-          >
-        </h1>
-        <p class="max-w-copy text-lead font-medium">
-          App gratis para que niñas y niños de 3 a 8 años aprendan a leer y a contar. Funciona sin
-          internet y no tiene anuncios.
-        </p>
-        <StoreBadges />
-      </div>
-      <div class="relative mx-auto w-phone-hero translate-y-6 lg:col-span-2 lg:translate-y-10">
-        <Mascot
-          size={140}
-          hat
-          class="absolute -top-16 -left-20 hidden h-auto w-36 -rotate-6 sm:block"
-        />
-        <ClipPhone
-          clip="hero"
-          alt="Volcancito en un teléfono: una ronda de vocales con dibujo, voz y estrellas."
-          eager
-        />
-      </div>
+<BaseLayout primer schema={[appSchema, faqSchema]}>
+  <section
+    aria-labelledby="titulo"
+    class="primer-wrap grid items-center gap-[clamp(1.75rem,4vw,4rem)] pt-[clamp(1.75rem,6vw,5.5rem)] pb-[clamp(2.5rem,6vw,5rem)] md:grid-cols-[minmax(0,1fr)_minmax(0,1.14fr)]"
+  >
+    <div>
+      <h1
+        id="titulo"
+        class="max-w-[12ch] text-[clamp(2.125rem,10.5vw,3.75rem)] leading-none font-bold tracking-[-0.045em] md:text-[clamp(2.5rem,5.4vw,4.625rem)]"
+      >
+        Su primera app para leer, con palabras de Nicaragua
+      </h1>
+      <p class="primer-lead mt-5 sm:mt-6">
+        App gratis para que niñas y niños de 3 a 8 años aprendan a leer y a contar. Funciona sin
+        internet y no tiene anuncios.
+      </p>
+      <StoreBadges class="mt-6 sm:mt-8" />
+    </div>
+    <div class="grid max-w-[35rem] grid-cols-[minmax(0,2fr)_minmax(0,1fr)] items-center gap-2.5">
+      <figure class="relative pt-[19%] text-(--primer-muted)">
+        <Art id="guardabarranco" size={160} perched class="absolute end-0 top-0 h-auto w-[32%]" />
+        <svg
+          viewBox="0 0 440 310"
+          aria-hidden="true"
+          class="block h-auto w-full fill-ink font-school text-[300px] font-bold"
+        >
+          <g class="fill-none [stroke:var(--primer-rule)] stroke-2">
+            <path d="M0 14H440 M0 298H440"></path>
+            <path d="M0 79H440" stroke-dasharray="9 9"></path>
+            <path d="M0 229H440" class="[stroke:var(--primer-baseline)] [stroke-width:2.5]"></path>
+          </g>
+          <text x="14" y="229">G</text>
+          <text x="262" y="229">g</text>
+        </svg>
+        <figcaption class="mt-1 flex flex-wrap items-baseline gap-x-2">
+          <span aria-hidden="true" class="font-school text-xl font-bold text-ink">Gg</span>
+          Guardabarranco
+        </figcaption>
+      </figure>
+      <ClipPhone
+        clip="hero"
+        alt="Una ronda de vocales en Volcancito, desde las preguntas hasta el premio de cinco estrellas."
+        eager
+        class="primer-phone [rotate:3deg]"
+      />
     </div>
   </section>
 
-  <section aria-label="Quién hace Volcancito" class="frame py-8">
-    <p
-      class="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-center text-body font-semibold"
-    >
-      <span>Hecho en Nicaragua por</span>
-      <a href={site.studio.url} class="inline-flex items-center gap-2">
+  <div class="border-y border-(--primer-rule) py-4.5 text-[0.875rem] text-(--primer-muted)">
+    <p class="primer-wrap flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-center">
+      Hecho en Nicaragua por
+      <a href={site.studio.url} class="inline-flex items-center gap-2 font-semibold text-link">
         <MomotomboMark height={16} />
-        <span class="underline decoration-2 underline-offset-4">{site.studio.name}</span>
+        {site.studio.name}
       </a>
     </p>
+  </div>
+
+  <section id="como" aria-labelledby="como-titulo" class="primer-wrap primer-section">
+    <h2 id="como-titulo" class="primer-title">Nueve juegos en una app</h2>
+    <p class="primer-lead mt-4">Rondas de cinco preguntas con voz. Se juega sin saber leer.</p>
+    <ul
+      class="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium"
+      aria-label="Juegos de Volcancito"
+    >
+      {
+        modules.map((item) => (
+          <li class="flex items-center gap-2">
+            <span class:list={['size-2 shrink-0 rounded-full', item.color]} />
+            {item.name}
+          </li>
+        ))
+      }
+    </ul>
+    <div
+      class="mt-[clamp(1.75rem,4vw,3.25rem)] grid divide-y divide-dashed divide-(--primer-rule) rounded-3xl border border-(--primer-rule) bg-(--primer-page) md:grid-cols-3 md:divide-x md:divide-y-0"
+    >
+      {
+        lessons.map((lesson) => (
+          <article
+            id={lesson.id}
+            class="grid grid-cols-[minmax(0,0.65fr)_minmax(0,1fr)] items-center gap-[clamp(0.75rem,3vw,2rem)] p-[clamp(0.875rem,3vw,2.25rem)] md:grid-cols-1 md:content-start"
+            aria-labelledby={`${lesson.id}-titulo`}
+          >
+            <ClipPhone
+              {...lesson.phone}
+              class="primer-phone w-[min(100%,13.5rem)] justify-self-center"
+            />
+            <div class="space-y-2">
+              <p class="flex items-center gap-2 text-sm font-semibold">
+                <span
+                  class:list={[
+                    'size-2 shrink-0 rounded-full',
+                    modules.find((item) => item.name === lesson.module)?.color,
+                  ]}
+                />
+                {lesson.module}
+              </p>
+              <h3 id={`${lesson.id}-titulo`} class="text-xl leading-tight font-bold">
+                {lesson.title}
+              </h3>
+              <p class="primer-copy">{lesson.body}</p>
+            </div>
+          </article>
+        ))
+      }
+    </div>
   </section>
 
-  <section id="como" aria-labelledby="como-titulo" class="flex flex-col gap-5 frame pb-5">
-    <div class="rounded-card bg-ink px-6 py-14 text-white sm:px-10 lg:px-16 lg:py-20">
-      <h2 id="como-titulo" class="text-title font-bold" data-reveal>Nueve juegos en una app</h2>
-      <p class="mt-6 max-w-copy text-lead font-medium" data-reveal style="--reveal-order:1">
-        Rondas de cinco preguntas con voz. Se juega sin saber leer.
+  <section id="palabras" aria-labelledby="nicaragua-titulo" class="primer-wrap primer-section pt-0">
+    <div id="nicaragua">
+      <h2 id="nicaragua-titulo" class="primer-title">Con Nicaragua dentro</h2>
+      <p class="primer-lead mt-4">
+        El guardabarranco, el sacuanjoche, el gallo pinto y el Momotombo, con dibujo y voz.
       </p>
-      <ul class="mt-10 flex flex-wrap gap-2.5" aria-label="Juegos de Volcancito">
+      <ul
+        class="mt-[clamp(2rem,5vw,4rem)] grid grid-cols-2 gap-x-[clamp(0.75rem,2.5vw,2.25rem)] gap-y-[clamp(1.5rem,4vw,3.25rem)] md:grid-cols-5"
+      >
         {
-          modules.map((item, i) => (
-            <li
-              class:list={[
-                'rounded-full px-5 py-2.5 text-lead font-bold',
-                item.color,
-                item.ink ? 'text-ink' : 'text-white',
-              ]}
-              data-reveal
-              style={`--reveal-order:${i % 5}`}
-            >
-              {item.name}
+          words.map((word) => (
+            <li>
+              <figure>
+                <Art id={word.art} size={140} class="mx-auto h-auto w-[min(68%,8.75rem)]" />
+                <figcaption class="flex flex-wrap items-baseline justify-center gap-x-2 border-b-2 border-(--primer-baseline) py-1.5 text-center text-sm font-semibold sm:text-base">
+                  <span
+                    aria-hidden="true"
+                    class="font-school text-lg font-bold text-(--primer-leaf)"
+                  >
+                    {word.name[0]}
+                    {word.name[0].toLowerCase()}
+                  </span>
+                  {word.name}
+                </figcaption>
+              </figure>
             </li>
           ))
         }
       </ul>
+      <p class="primer-copy mt-5">Animales, comidas y lugares del país, dibujados para la app.</p>
     </div>
-
-    {
-      chapters.map((chapter, i) => (
-        <article
-          id={chapter.id}
-          aria-labelledby={`${chapter.id}-titulo`}
-          class:list={[
-            'grid items-center gap-10 overflow-hidden rounded-card px-6 pt-12 ink-border sm:px-10 lg:grid-cols-2 lg:gap-16 lg:px-16 lg:pt-16',
-            chapter.field,
-          ]}
-        >
-          <div class:list={['flex flex-col gap-5 lg:pb-16', i % 2 && 'lg:order-2']}>
-            <h2 id={`${chapter.id}-titulo`} class="text-title font-bold" data-reveal>
-              {chapter.title}
-            </h2>
-            {chapter.body.map((line, j) => (
-              <p
-                class="max-w-copy text-lead font-medium"
-                data-reveal
-                style={`--reveal-order:${j + 1}`}
-              >
-                {line}
-              </p>
-            ))}
-          </div>
-          <div class="mx-auto w-phone translate-y-8" data-reveal>
-            <ClipPhone {...chapter.phone} />
-          </div>
-        </article>
-      ))
-    }
-
-    <article
-      id="nicaragua"
-      aria-labelledby="nicaragua-titulo"
-      class="overflow-hidden rounded-card bg-navy px-6 pt-14 text-white ink-border sm:px-10 lg:px-16 lg:pt-20"
-    >
-      <div class="mx-auto flex max-w-3xl flex-col items-center gap-5 text-center">
-        <h2 id="nicaragua-titulo" class="text-title font-bold text-white" data-reveal>
-          Con Nicaragua dentro
-        </h2>
-        <p class="max-w-copy text-lead font-semibold text-white" data-reveal>
-          El guardabarranco, el sacuanjoche, el gallo pinto y el Momotombo, con dibujo y voz.
-        </p>
-      </div>
-      <div class="mt-12 flex items-end justify-center gap-3 sm:gap-6" data-reveal>
-        <ClipPhone
-          screen={screens.nicaGrid.src}
-          alt={screens.nicaGrid.alt}
-          class="hidden w-phone-side translate-y-16 -rotate-6 sm:block"
-        />
-        <ClipPhone
-          clip="nicaragua"
-          alt="Pantalla Nicaragua con el mapa, animales y plantas, volcanes, comidas y fiestas."
-          class="z-10 w-phone-center translate-y-6"
-        />
-        <ClipPhone
-          screen={screens.nicaDetail.src}
-          alt={screens.nicaDetail.alt}
-          class="hidden w-phone-side translate-y-16 rotate-6 sm:block"
-        />
-      </div>
-    </article>
   </section>
 
-  <section id="papas" aria-labelledby="papas-titulo" class="frame py-20 lg:py-28">
-    <div class="grid gap-12 lg:grid-cols-3 lg:gap-16">
-      <div class="lg:col-span-2">
-        <h2 id="papas-titulo" class="max-w-headline text-title font-bold" data-reveal>
-          Tranquilidad para padres
-        </h2>
-        <p class="mt-6 max-w-copy text-lead font-medium" data-reveal style="--reveal-order:1">
-          Para dejarle el teléfono sin estar mirando la pantalla.
-        </p>
-        <ul class="mt-12 grid gap-4 sm:grid-cols-2">
+  <section
+    id="papas"
+    aria-labelledby="papas-titulo"
+    class="primer-section border-y border-(--primer-rule) bg-(--primer-page)"
+  >
+    <div
+      class="primer-wrap grid items-start gap-[clamp(2rem,6vw,5rem)] md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]"
+    >
+      <div>
+        <h2 id="papas-titulo" class="primer-title max-w-headline">Tranquilidad para padres</h2>
+        <p class="primer-lead mt-4">Para dejarle el teléfono sin estar mirando la pantalla.</p>
+        <ul class="mt-8 border-t-2 border-ink">
           {
-            parentPoints.map((point, i) => (
-              <li class="card bg-white" data-reveal style={`--reveal-order:${i % 2}`}>
-                <h3 class="text-heading font-bold">{point.title}</h3>
-                <p class="mt-2 text-body">{point.body}</p>
+            parentPoints.map((point) => (
+              <li class="grid grid-cols-[1.5rem_minmax(0,1fr)] gap-x-2.5 gap-y-1 border-b border-(--primer-rule) py-[0.9375rem] lg:grid-cols-[1.5rem_minmax(0,1fr)_minmax(0,1.1fr)]">
+                <svg
+                  viewBox="0 0 24 24"
+                  class="mt-0.5 size-5 text-(--primer-leaf)"
+                  aria-hidden="true"
+                >
+                  <path d="m5 12 4 4L19 6" fill="none" stroke="currentColor" stroke-width="2" />
+                </svg>
+                <h3 class="font-bold">{point.title}</h3>
+                <p class="primer-copy col-start-2 lg:col-auto">{point.body}</p>
               </li>
             ))
           }
         </ul>
       </div>
-      <div class="mx-auto w-phone self-center" data-reveal>
+      <div
+        class="relative isolate w-[min(88%,21rem)] place-self-center before:absolute before:inset-x-0 before:top-[9%] before:bottom-[5%] before:-z-10 before:rounded-[1.25rem] before:bg-[#dcefd9]"
+      >
         <ClipPhone
           clip="papas"
           alt="Zona de padres de Volcancito: límite de tiempo diario y perfiles de los niños."
+          class="primer-phone mx-auto w-[73%] [rotate:-2deg]"
         />
       </div>
     </div>
   </section>
 
-  <section id="palabras" aria-labelledby="palabras-titulo" class="frame pb-20">
-    <ul class="grid grid-cols-2 gap-2 md:grid-cols-4 lg:grid-cols-6">
-      <li class="col-span-2 flex flex-col justify-end rounded-app-lg bg-ink p-6 text-white lg:p-8">
-        <h2 id="palabras-titulo" class="text-subtitle font-bold">De la a a Nicaragua</h2>
-        <p class="mt-3 text-body font-medium">
-          Animales, comidas y lugares del país, dibujados para la app.
-        </p>
-      </li>
+  <section
+    id="preguntas"
+    aria-labelledby="preguntas-titulo"
+    class="primer-wrap primer-section grid items-start gap-[clamp(2rem,6vw,5rem)] pb-0 md:grid-cols-[minmax(0,1fr)_minmax(0,1.8fr)]"
+  >
+    <div>
+      <h2 id="preguntas-titulo" class="primer-title">Preguntas de padres</h2>
+      <p class="primer-copy mt-4">
+        ¿Otra duda? Escríbenos a <a
+          href={`mailto:${site.supportEmail}`}
+          class="[overflow-wrap:anywhere] text-link">{site.supportEmail}</a
+        >.
+      </p>
+    </div>
+    <div class="border-t-2 border-ink">
       {
-        tiles.map((tile, i) => (
-          <li
-            class:list={[
-              'relative flex aspect-square flex-col items-center justify-center overflow-hidden rounded-app-lg',
-              tile.tile,
-            ]}
-            data-reveal
-            style={`--reveal-order:${i % 4}`}
-          >
-            {tile.kind === 'art' && <Art id={tile.art} size={200} class="h-auto w-3/5" />}
-            {tile.kind === 'letter' && (
-              <span class="font-school text-tile font-bold" aria-hidden="true">
-                {tile.glyph}
+        faq.map((item, i) => (
+          <details class="group border-b border-(--primer-rule)" open={i === 0}>
+            <summary class="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-4 font-semibold [&::-webkit-details-marker]:hidden">
+              <h3>{item.q}</h3>
+              <span
+                class="grid size-8 shrink-0 place-items-center rounded-full border border-(--primer-baseline) text-[1.125rem] group-open:border-transparent group-open:bg-yellow"
+                aria-hidden="true"
+              >
+                <span class="group-open:hidden">+</span>
+                <span class="hidden group-open:inline">−</span>
               </span>
-            )}
-            {tile.kind === 'art' && (
-              <span class="absolute top-3 left-4 text-note font-bold">{tile.caption}</span>
-            )}
-          </li>
+            </summary>
+            <p class="primer-copy pb-5">{item.a}</p>
+          </details>
         ))
       }
-    </ul>
-  </section>
-
-  <section id="preguntas" aria-labelledby="preguntas-titulo" class="frame pb-20">
-    <div class="grid gap-10 lg:grid-cols-3 lg:gap-16">
-      <div>
-        <h2 id="preguntas-titulo" class="text-title font-bold">Preguntas de padres</h2>
-        <p class="mt-5 text-body">
-          ¿Otra duda? Escríbenos a <a href={`mailto:${site.supportEmail}`} class="text-link"
-            >{site.supportEmail}</a
-          >.
-        </p>
-      </div>
-      <div class="flex flex-col gap-3 lg:col-span-2">
-        {
-          faq.map((item, i) => (
-            <details class="group card bg-white p-0" open={i === 0}>
-              <summary class="flex cursor-pointer list-none items-center justify-between gap-4 px-6 py-5 text-lead leading-tight font-bold [&::-webkit-details-marker]:hidden">
-                <h3>{item.q}</h3>
-                <span
-                  class="flex size-9 shrink-0 items-center justify-center rounded-full bg-sand text-2xl leading-none transition-transform group-open:rotate-45"
-                  aria-hidden="true"
-                >
-                  +
-                </span>
-              </summary>
-              <p class="max-w-prose px-6 pb-6 text-body">{item.a}</p>
-            </details>
-          ))
-        }
-      </div>
     </div>
   </section>
 
-  <section id="descargar" aria-labelledby="descargar-titulo" class="frame pb-6">
-    <div
-      class="relative flex flex-col items-center gap-7 overflow-hidden rounded-card bg-coral px-6 py-16 text-center text-ink ink-border sm:px-10 lg:py-24"
+  <section
+    id="descargar"
+    aria-labelledby="descargar-titulo"
+    class="primer-wrap py-[clamp(3rem,6vw,5.5rem)] text-center"
+  >
+    <Mascot size={150} class="mx-auto h-auto w-28 sm:w-40" />
+    <h2
+      id="descargar-titulo"
+      class="inline-block px-[0.06em] py-[0.1em] text-[clamp(2.875rem,9vw,7.75rem)] leading-none font-bold tracking-[-0.045em]"
     >
-      <Mascot size={150} class="h-auto w-32 sm:w-40" />
-      <h2 id="descargar-titulo" class="text-display font-bold">¿Jugamos?</h2>
-      <StoreBadges class="justify-center" />
-    </div>
+      ¿Jugamos?
+    </h2>
+    <StoreBadges class="mt-7 justify-center" />
   </section>
 </BaseLayout>
 
@@ -340,3 +332,13 @@ const faqSchema = {
   import { initLanding } from '../scripts/landing';
   initLanding();
 </script>
+
+<style>
+  #descargar-titulo {
+    background:
+      linear-gradient(var(--primer-rule), var(--primer-rule)) 0 17% / 100% 2px no-repeat,
+      repeating-linear-gradient(90deg, var(--primer-rule) 0 9px, transparent 9px 18px) 0 48% / 100%
+        2px no-repeat,
+      linear-gradient(var(--primer-baseline), var(--primer-baseline)) 0 80% / 100% 2px no-repeat;
+  }
+</style>

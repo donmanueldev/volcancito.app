@@ -1,6 +1,13 @@
 ---
+import Logo from './Logo.astro';
 import MomotomboMark from './MomotomboMark.astro';
 import { footerColumns, site } from '../lib/site';
+
+interface Props {
+  primer?: boolean;
+}
+
+const { primer = false } = Astro.props;
 
 const blocks = [
   { letter: 'V', bg: 'bg-module-vocales', h: 'h-full' },
@@ -17,26 +24,55 @@ const blocks = [
 const year = new Date().getFullYear();
 ---
 
-<footer class="paper-dots frame pt-24 pb-10 text-ink">
-  <div class="flex h-40 items-end gap-1 sm:h-64 lg:h-80" aria-hidden="true">
+<footer
+  class:list={[
+    'pb-10',
+    primer
+      ? 'border-t border-(--primer-rule) text-(--primer-muted)'
+      : 'paper-dots frame pt-24 text-ink',
+  ]}
+>
+  {
+    !primer && (
+      <>
+        <div class="flex h-40 items-end gap-1 sm:h-64 lg:h-80" aria-hidden="true">
+          {blocks.map((block) => (
+            <span
+              class={`flex flex-1 items-end justify-center pb-2 font-school text-wordmark font-bold sm:pb-4 ${block.bg} ${block.h}`}
+            >
+              {block.letter}
+            </span>
+          ))}
+        </div>
+        <p class="sr-only">Volcancito</p>
+      </>
+    )
+  }
+  <div
+    class:list={[
+      primer
+        ? 'primer-wrap flex flex-wrap items-start justify-between gap-x-8 gap-y-5 pt-8 text-[0.875rem]'
+        : 'mt-14 grid gap-10 lg:grid-cols-12',
+    ]}
+  >
     {
-      blocks.map((block) => (
-        <span
-          class={`flex flex-1 items-end justify-center pb-2 font-school text-wordmark font-bold sm:pb-4 ${block.bg} ${block.h}`}
-        >
-          {block.letter}
-        </span>
-      ))
+      primer && (
+        <a href="/" aria-label="Volcancito, inicio">
+          <Logo size={34} />
+        </a>
+      )
     }
-  </div>
-  <p class="sr-only">Volcancito</p>
-  <div class="mt-14 grid gap-10 lg:grid-cols-12">
-    <nav aria-label="Pie de página" class="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:col-span-8">
+    <nav
+      aria-label="Pie de página"
+      class={primer
+        ? 'flex flex-wrap gap-x-4'
+        : 'grid grid-cols-2 gap-8 sm:grid-cols-3 lg:col-span-8'}
+    >
       {
         footerColumns.map((column) => (
           <div>
-            <h2 class="text-note font-bold">{column.title}</h2>
-            <ul class="mt-2 flex flex-col">
+            <h2 class:list={['text-note font-bold', primer && 'sr-only']}>{column.title}</h2>
+            <ul class={primer ? 'flex flex-wrap gap-x-4' : 'mt-2 flex flex-col'}>
               {column.links.map((link) => (
                 <li>
                   <a href={link.href} class="inline-block py-1.5 font-medium text-link">
@@ -50,8 +86,9 @@ const year = new Date().getFullYear();
       }
     </nav>
     <div class="flex flex-col gap-3 lg:col-span-4">
-      <a href={`mailto:${site.supportEmail}`} class="text-lead font-bold text-link"
-        >{site.supportEmail}</a
+      <a
+        href={`mailto:${site.supportEmail}`}
+        class:list={['text-link', !primer && 'text-lead font-bold']}>{site.supportEmail}</a
       >
       <a href={site.studio.url} class="flex items-center gap-2 font-medium">
         Hecho por <MomotomboMark height={14} />
@@ -59,5 +96,8 @@ const year = new Date().getFullYear();
       </a>
     </div>
   </div>
-  <p class="mt-12 text-note">© {year} {site.studio.name}</p>
+  <p class:list={['text-note', primer ? 'primer-wrap mt-5' : 'mt-12']}>
+    © {year}
+    {site.studio.name}
+  </p>
 </footer>

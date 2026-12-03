@@ -9,9 +9,10 @@ interface Props {
   title?: string;
   description?: string;
   schema?: Record<string, unknown>[];
+  primer?: boolean;
 }
 
-const { title, description = site.description, schema = [] } = Astro.props;
+const { title, description = site.description, schema = [], primer = false } = Astro.props;
 const fullTitle = title ? `${title} · ${site.name}` : site.title;
 const canonical = new URL(Astro.url.pathname, site.url);
 const ogImage = new URL('/og.png', site.url);
@@ -70,7 +71,7 @@ const graph = [organization, website, breadcrumbs, ...schema].filter(Boolean);
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="sitemap" href="/sitemap.xml" />
     <link rel="alternate" type="text/plain" title="llms.txt" href="/llms.txt" />
-    <meta name="theme-color" content="#FBF3E4" />
+    <meta name="theme-color" content={primer ? '#F6F7EF' : '#FBF3E4'} />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="es_419" />
     <meta property="og:site_name" content={site.name} />
@@ -91,16 +92,16 @@ const graph = [organization, website, breadcrumbs, ...schema].filter(Boolean);
     <Font cssVariable="--font-lexend" preload />
     <Font cssVariable="--font-andika" />
   </head>
-  <body class="min-h-dvh antialiased">
+  <body class:list={['min-h-dvh antialiased', primer && 'primer']}>
     <a
       href="#contenido"
       class="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:bg-white focus:px-4 focus:py-2"
       >Saltar al contenido</a
     >
-    <SiteHeader />
+    <SiteHeader {primer} />
     <main id="contenido">
       <slot />
     </main>
-    <SiteFooter />
+    <SiteFooter {primer} />
   </body>
 </html>
