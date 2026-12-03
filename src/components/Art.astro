@@ -6,24 +6,10 @@ interface Props {
   size?: number;
   label?: string;
   class?: string;
-  perched?: boolean;
 }
 
-const { id, size = 96, label, class: className, perched = false } = Astro.props;
+const { id, size = 96, label, class: className } = Astro.props;
 const shapes = ART[id] ?? [];
-const tail = perched
-  ? shapes.filter(
-      (shape) =>
-        (shape.kind === 'rect' && shape.fill === 'teal') ||
-        (shape.kind === 'oval' && shape.fill === 'blue'),
-    )
-  : [];
-const body = perched
-  ? shapes.filter(
-      (shape) => !tail.includes(shape) && !(shape.kind === 'rect' && shape.fill === 'brown'),
-    )
-  : shapes;
-const groups = perched ? [tail, body] : [body];
 ---
 
 <svg
@@ -38,63 +24,38 @@ const groups = perched ? [tail, body] : [body];
   stroke-linecap="round"
 >
   {
-    groups.map((group) => (
-      <g data-bird-tail={group === tail ? '' : undefined}>
-        {group.map((shape) => {
-          const fill = paint(shape.fill);
-          const line = outline(shape.stroke);
-          switch (shape.kind) {
-            case 'circle':
-              return <circle cx={shape.cx} cy={shape.cy} r={shape.r} fill={fill} {...line} />;
-            case 'oval':
-              return (
-                <ellipse
-                  cx={shape.cx}
-                  cy={shape.cy}
-                  rx={shape.rx}
-                  ry={shape.ry}
-                  fill={fill}
-                  {...line}
-                />
-              );
-            case 'rect':
-              return (
-                <rect
-                  x={shape.x}
-                  y={shape.y}
-                  width={shape.w}
-                  height={shape.h}
-                  rx={shape.r}
-                  fill={fill}
-                  {...line}
-                />
-              );
-            case 'path':
-              return <path d={shape.d} fill={fill} {...line} />;
-          }
-        })}
-      </g>
-    ))
+    shapes.map((shape) => {
+      const fill = paint(shape.fill);
+      const line = outline(shape.stroke);
+      switch (shape.kind) {
+        case 'circle':
+          return <circle cx={shape.cx} cy={shape.cy} r={shape.r} fill={fill} {...line} />;
+        case 'oval':
+          return (
+            <ellipse
+              cx={shape.cx}
+              cy={shape.cy}
+              rx={shape.rx}
+              ry={shape.ry}
+              fill={fill}
+              {...line}
+            />
+          );
+        case 'rect':
+          return (
+            <rect
+              x={shape.x}
+              y={shape.y}
+              width={shape.w}
+              height={shape.h}
+              rx={shape.r}
+              fill={fill}
+              {...line}
+            />
+          );
+        case 'path':
+          return <path d={shape.d} fill={fill} {...line} />;
+      }
+    })
   }
 </svg>
-
-<style>
-  [data-bird-tail] {
-    transform-box: view-box;
-    transform-origin: 43px 64px;
-
-    @media (prefers-reduced-motion: no-preference) {
-      animation: bird-tail-swing 2.4s ease-in-out 2;
-    }
-  }
-
-  @keyframes bird-tail-swing {
-    25% {
-      transform: rotate(7deg);
-    }
-
-    75% {
-      transform: rotate(-7deg);
-    }
-  }
-</style>

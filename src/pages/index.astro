@@ -1,18 +1,19 @@
 ---
 import Art from '../components/Art.astro';
 import ClipPhone from '../components/ClipPhone.astro';
+import Guardabarranco from '../components/Guardabarranco.astro';
 import Mascot from '../components/Mascot.astro';
 import MomotomboMark from '../components/MomotomboMark.astro';
 import StoreBadges from '../components/StoreBadges.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import type { ComponentProps } from 'astro/types';
-import { faq, modules, parentPoints } from '../lib/content';
+import { faq, modules, modulesById, parentPoints } from '../lib/content';
 import { screens } from '../lib/screens';
 import { liveStoreUrls, site } from '../lib/site';
 
 type Lesson = {
   id: string;
-  module: (typeof modules)[number]['name'];
+  module: (typeof modules)[number];
   title: string;
   body: string;
   phone: ComponentProps<typeof ClipPhone>;
@@ -21,14 +22,14 @@ type Lesson = {
 const lessons: Lesson[] = [
   {
     id: 'escuchar',
-    module: 'Vocales',
+    module: modulesById.vocales,
     title: 'Escucha, mira y responde',
     body: 'Cada letra trae dibujo y voz: «A de abeja». Cada acierto suma una estrella.',
     phone: { screen: screens.play.src, alt: screens.play.alt },
   },
   {
     id: 'trazar',
-    module: 'Trazar',
+    module: modulesById.trazar,
     title: 'Escribe con el dedo',
     body: 'Siguen la línea punteada para escribir vocales y números del 1 al 9.',
     phone: {
@@ -38,7 +39,7 @@ const lessons: Lesson[] = [
   },
   {
     id: 'oraciones',
-    module: 'Oraciones',
+    module: modulesById.oraciones,
     title: 'Arma la oración',
     body: 'Ordenan palabras para leer frases como «El volcán echa humo».',
     phone: {
@@ -114,7 +115,7 @@ const faqSchema = {
     </div>
     <div class="grid max-w-[35rem] grid-cols-[minmax(0,2fr)_minmax(0,1fr)] items-center gap-2.5">
       <figure class="relative pt-[19%] text-(--primer-muted)">
-        <Art id="guardabarranco" size={160} perched class="absolute end-0 top-0 h-auto w-[32%]" />
+        <Guardabarranco class="absolute end-0 top-0 h-auto w-[32%]" />
         <svg
           viewBox="0 0 440 310"
           aria-hidden="true"
@@ -184,13 +185,8 @@ const faqSchema = {
             />
             <div class="space-y-2">
               <p class="flex items-center gap-2 text-sm font-semibold">
-                <span
-                  class:list={[
-                    'size-2 shrink-0 rounded-full',
-                    modules.find((item) => item.name === lesson.module)?.color,
-                  ]}
-                />
-                {lesson.module}
+                <span class:list={['size-2 shrink-0 rounded-full', lesson.module.color]} />
+                {lesson.module.name}
               </p>
               <h3 id={`${lesson.id}-titulo`} class="text-xl leading-tight font-bold">
                 {lesson.title}
