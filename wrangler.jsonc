@@ -4,6 +4,7 @@
   "account_id": "23e3c82d95addb84aa9ebb639d1f3315",
   "compatibility_date": "2026-11-01",
   "main": "./src/worker/index.ts",
+  "previews": {},
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
