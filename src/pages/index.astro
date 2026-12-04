@@ -285,35 +285,35 @@ const faqSchema = {
   <section
     id="preguntas"
     aria-labelledby="preguntas-titulo"
-    class="primer-wrap primer-section pb-0"
+    class="primer-wrap primer-section grid items-start gap-6 pb-0 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-[clamp(2rem,6vw,5rem)]"
   >
-    <div class="mx-auto max-w-2xl">
-      <h2 id="preguntas-titulo" class="primer-title">Preguntas de padres</h2>
-      <div class="mt-6 border-t border-(--primer-baseline) sm:mt-8">
-        {
-          faq.map((item, i) => (
-            <details class="group border-b border-(--primer-rule)" open={i === 0}>
-              <summary class="flex min-h-14 cursor-pointer list-none items-center gap-3 px-3 py-3 leading-snug font-semibold hover:bg-blue/5 sm:px-4 [&::-webkit-details-marker]:hidden">
-                <span
-                  class="grid size-7 shrink-0 place-items-center rounded-full border border-(--primer-baseline) leading-none group-open:border-transparent group-open:bg-ink group-open:text-paper"
-                  aria-hidden="true"
-                >
-                  <span class="group-open:hidden">+</span>
-                  <span class="hidden group-open:inline">−</span>
-                </span>
-                <span>{item.q}</span>
-              </summary>
-              <p class="primer-copy ps-13 pe-4 pb-5 sm:ps-14">{item.a}</p>
-            </details>
-          ))
-        }
-      </div>
-      <p class="primer-copy mt-6">
+    <div>
+      <h2 id="preguntas-titulo" class="primer-title lg:max-w-headline">Preguntas de padres</h2>
+      <p class="primer-copy mt-4">
         ¿Otra duda? Escríbenos a <a
           href={`mailto:${site.supportEmail}`}
-          class="[overflow-wrap:anywhere] text-link">{site.supportEmail}</a
+          class="wrap-anywhere text-link">{site.supportEmail}</a
         >.
       </p>
+    </div>
+    <div class="border-t-2 border-ink">
+      {
+        faq.map(({ q: question, a: answer }, index) => (
+          <details class="group border-b border-(--primer-rule)" open={index === 0}>
+            <summary class="flex min-h-14 cursor-pointer list-none items-center gap-3 py-3 leading-snug font-semibold hover:text-link [&::-webkit-details-marker]:hidden">
+              <span
+                class="grid size-6 shrink-0 place-items-center rounded-full border border-(--primer-baseline) leading-none group-open:border-transparent group-open:bg-ink group-open:text-paper"
+                aria-hidden="true"
+              >
+                <span class="group-open:hidden">+</span>
+                <span class="hidden group-open:inline">−</span>
+              </span>
+              <span>{question}</span>
+            </summary>
+            <p class="primer-copy ms-9 pb-5">{answer}</p>
+          </details>
+        ))
+      }
     </div>
   </section>
 
