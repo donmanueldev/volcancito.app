@@ -1,85 +1,49 @@
 ---
-import Logo from './Logo.astro';
 import MomotomboMark from './MomotomboMark.astro';
 import { footerColumns, site } from '../lib/site';
 
-interface Props {
-  primer?: boolean;
-}
-
-const { primer = false } = Astro.props;
-
-const blocks = [
-  { letter: 'V', bg: 'bg-module-vocales', h: 'h-full' },
-  { letter: 'o', bg: 'bg-module-abecedario', h: 'h-7/10' },
-  { letter: 'l', bg: 'bg-module-numeros', h: 'h-7/8' },
-  { letter: 'c', bg: 'bg-yellow', h: 'h-2/3' },
-  { letter: 'a', bg: 'bg-module-silabas', h: 'h-4/5' },
-  { letter: 'n', bg: 'bg-module-sumas', h: 'h-7/10' },
-  { letter: 'c', bg: 'bg-module-memoria', h: 'h-11/12' },
-  { letter: 'i', bg: 'bg-orange', h: 'h-3/4' },
-  { letter: 't', bg: 'bg-module-abecedario', h: 'h-5/6' },
-  { letter: 'o', bg: 'bg-module-vocales', h: 'h-2/3' },
+const wordmarkBlocks = [
+  { letter: 'V', background: 'bg-module-vocales', height: 'h-full' },
+  { letter: 'o', background: 'bg-module-abecedario', height: 'h-7/10' },
+  { letter: 'l', background: 'bg-module-numeros', height: 'h-7/8' },
+  { letter: 'c', background: 'bg-yellow', height: 'h-2/3' },
+  { letter: 'a', background: 'bg-module-silabas', height: 'h-4/5' },
+  { letter: 'n', background: 'bg-module-sumas', height: 'h-7/10' },
+  { letter: 'c', background: 'bg-module-memoria', height: 'h-11/12' },
+  { letter: 'i', background: 'bg-orange', height: 'h-3/4' },
+  { letter: 't', background: 'bg-module-abecedario', height: 'h-5/6' },
+  { letter: 'o', background: 'bg-module-vocales', height: 'h-2/3' },
 ];
 const year = new Date().getFullYear();
 ---
 
-<footer
-  class:list={[
-    'pb-10',
-    primer
-      ? 'border-t border-(--primer-rule) text-(--primer-muted)'
-      : 'paper-dots frame pt-24 text-ink',
-  ]}
->
-  {
-    !primer && (
-      <>
-        <div class="flex h-40 items-end gap-1 sm:h-64 lg:h-80" aria-hidden="true">
-          {blocks.map((block) => (
-            <span
-              class:list={[
-                'flex flex-1 items-end justify-center pb-2 font-school text-wordmark font-bold sm:pb-4',
-                block.bg,
-                block.h,
-              ]}
-            >
-              {block.letter}
-            </span>
-          ))}
-        </div>
-        <p class="sr-only">Volcancito</p>
-      </>
-    )
-  }
-  <div
-    class:list={[
-      primer
-        ? 'primer-wrap flex flex-wrap items-start justify-between gap-x-8 gap-y-5 pt-8 text-[0.875rem]'
-        : 'mt-14 grid gap-10 lg:grid-cols-12',
-    ]}
-  >
+<footer class="paper-dots frame pt-24 pb-10 text-ink">
+  <div class="grid h-40 grid-cols-10 items-end gap-1 sm:h-64 lg:h-80" aria-hidden="true">
     {
-      primer && (
-        <a href="/" aria-label="Volcancito, inicio">
-          <Logo size={34} />
-        </a>
-      )
+      wordmarkBlocks.map(({ letter, background, height }) => (
+        <span
+          class:list={[
+            'flex items-end justify-center pb-2 font-school text-wordmark font-bold sm:pb-4',
+            background,
+            height,
+          ]}
+        >
+          {letter}
+        </span>
+      ))
     }
-    <nav
-      aria-label="Pie de página"
-      class:list={[
-        primer ? 'flex flex-wrap gap-x-4' : 'grid grid-cols-2 gap-8 sm:grid-cols-3 lg:col-span-8',
-      ]}
-    >
+  </div>
+  <p class="sr-only">Volcancito</p>
+  <div class="mt-14 grid gap-10 lg:grid-cols-12">
+    <nav aria-label="Pie de página" class="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:col-span-8">
       {
         footerColumns.map((column) => (
           <div>
-            <h2 class:list={['text-note font-bold', primer && 'sr-only']}>{column.title}</h2>
-            <ul class:list={['flex', primer ? 'flex-wrap gap-x-4' : 'mt-2 flex-col']}>
+            <h2 class="text-note font-bold">{column.title}</h2>
+            <ul class="mt-2 flex flex-col">
               {column.links.map((link) => (
                 <li>
-                  <a href={link.href} class="inline-block py-1.5 font-medium text-link">
+                  <a href={link.href} class="inline-block py-1.5 text-link">
                     {link.label}
                   </a>
                 </li>
@@ -90,10 +54,7 @@ const year = new Date().getFullYear();
       }
     </nav>
     <div class="flex flex-col gap-3 lg:col-span-4">
-      <a
-        href={`mailto:${site.supportEmail}`}
-        class:list={['text-link', !primer && 'text-lead font-bold']}>{site.supportEmail}</a
-      >
+      <a href={`mailto:${site.supportEmail}`} class="text-link">{site.supportEmail}</a>
       <a href={site.studio.url} class="flex flex-wrap items-center gap-x-2 gap-y-1 font-medium">
         Hecho en Nicaragua por
         <span class="inline-flex items-center gap-2 font-semibold">
@@ -103,8 +64,5 @@ const year = new Date().getFullYear();
       </a>
     </div>
   </div>
-  <p class:list={['text-note', primer ? 'primer-wrap mt-5' : 'mt-12']}>
-    © {year}
-    {site.studio.name}
-  </p>
+  <p class="mt-12 text-note">© {year} {site.studio.name}</p>
 </footer>

@@ -13,7 +13,7 @@
   --text-body--line-height: 1.55;
   --text-note: 0.875rem;
   --text-note--line-height: 1.4;
-  --text-wordmark: clamp(2.5rem, 9vw, 8.5rem);
+  --text-wordmark: clamp(1.5rem, 9vw, 8.5rem);
   --text-wordmark--line-height: 1;
   --text-heading: 1.5rem;
   --text-heading--line-height: 1.15;

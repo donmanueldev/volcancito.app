@@ -287,12 +287,12 @@ const faqSchema = {
     aria-labelledby="preguntas-titulo"
     class="primer-wrap primer-section pb-0"
   >
-    <div class="mx-auto max-w-3xl">
-      <h2 id="preguntas-titulo" class="primer-title text-center">Preguntas de padres</h2>
+    <div class="mx-auto max-w-2xl">
+      <h2 id="preguntas-titulo" class="primer-title">Preguntas de padres</h2>
       <div class="mt-6 border-t border-(--primer-baseline) sm:mt-8">
         {
           faq.map((item, i) => (
-            <details class="group border-b border-(--primer-rule) open:bg-blue/5" open={i === 0}>
+            <details class="group border-b border-(--primer-rule)" open={i === 0}>
               <summary class="flex min-h-14 cursor-pointer list-none items-center gap-3 px-3 py-3 leading-snug font-semibold hover:bg-blue/5 sm:px-4 [&::-webkit-details-marker]:hidden">
                 <span
                   class="grid size-7 shrink-0 place-items-center rounded-full border border-(--primer-baseline) leading-none group-open:border-transparent group-open:bg-ink group-open:text-paper"
@@ -308,7 +308,7 @@ const faqSchema = {
           ))
         }
       </div>
-      <p class="primer-copy mx-auto mt-6 text-center">
+      <p class="primer-copy mt-6">
         ¿Otra duda? Escríbenos a <a
           href={`mailto:${site.supportEmail}`}
           class="[overflow-wrap:anywhere] text-link">{site.supportEmail}</a
