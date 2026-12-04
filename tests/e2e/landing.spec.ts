@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict';
 import { expect, test, type Page } from '@playwright/test';
 
 async function scrollThrough(page: Page) {
@@ -32,11 +33,60 @@ test('the first screen says what Volcancito is and when it comes out', async ({ 
 test('every phone shows a clip or a screenshot', async ({ page }) => {
   await scrollThrough(page);
   const phones = page.locator('main video[data-clip], main img[src*="_astro"]');
-  expect(await phones.count()).toBeGreaterThanOrEqual(6);
+  await expect(phones).toHaveCount(5);
   const posters = await page
     .locator('video[data-clip]')
     .evaluateAll((videos) => (videos as HTMLVideoElement[]).map((video) => video.poster));
   for (const poster of posters) expect(poster).not.toBe('');
+});
+
+test('the hero and parent previews fit within the viewport', async ({ page }) => {
+  const viewportWidth = await page.evaluate(() => document.documentElement.clientWidth);
+  for (const selector of ['section[aria-labelledby="titulo"] video', '#papas video']) {
+    const preview = page.locator(selector);
+    await expect(preview).toBeVisible();
+    const rect = await preview.boundingBox();
+    assert(rect, `No bounding box for ${selector}`);
+    expect(rect.width).toBeGreaterThan(90);
+    expect(rect.x).toBeGreaterThanOrEqual(0);
+    expect(rect.x + rect.width).toBeLessThanOrEqual(viewportWidth);
+  }
+});
+
+test('tablet storefront badges and primer tiles align', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'tablet', 'checks the tablet layout');
+
+  const hero = page.locator('section[aria-labelledby="titulo"]');
+  const badges = hero.getByRole('listitem');
+  const tiles = page.locator('#nicaragua > *');
+
+  for (const width of [768, 834]) {
+    await page.setViewportSize({ width, height: 1024 });
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+    });
+
+    const badgeRows = await badges.evaluateAll((items) =>
+      items.map((item) => item.getBoundingClientRect().top),
+    );
+    expect(badgeRows).toHaveLength(2);
+    expect(badgeRows[0]).toEqual(badgeRows[1]);
+
+    const tileEdges = await tiles.evaluateAll((items) =>
+      items.map((item) => item.getBoundingClientRect().bottom),
+    );
+    expect(tileEdges.slice(0, 3)).toEqual(Array(3).fill(tileEdges[0]));
+    expect(tileEdges[3]).toBeGreaterThan(tileEdges[0]);
+  }
+});
+
+test('the hero bird animates for visitors who allow motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  const tail = page.locator('[data-bird-tail]');
+  await expect(tail).toHaveCSS('animation-iteration-count', '2');
+  await expect(tail.locator('rect')).toHaveCSS('stroke', 'rgb(24, 45, 69)');
+  const dictionaryBird = page.locator('#palabras figure').filter({ hasText: 'Guardabarranco' });
+  await expect(dictionaryBird.locator('rect').first()).toHaveCSS('stroke', 'rgb(24, 45, 69)');
 });
 
 test('the FAQ opens and is described for search engines', async ({ page }) => {
@@ -71,15 +121,8 @@ test('the navigation reaches each section', async ({ page, viewport }) => {
   }
 });
 
-test('every section appears and every picture loads', async ({ page }) => {
+test('pictures and parent features appear', async ({ page }) => {
   await scrollThrough(page);
-  await page.waitForTimeout(800);
-  const hidden = await page
-    .locator('[data-reveal]:not(.is-visible)')
-    .evaluateAll(
-      (nodes) => nodes.filter((node) => getComputedStyle(node).display !== 'none').length,
-    );
-  expect(hidden).toBe(0);
 
   const broken = await page
     .locator('img')
@@ -93,11 +136,19 @@ test('every section appears and every picture loads', async ({ page }) => {
   for (const name of ['Sin anuncios ni compras', 'Funciona sin internet', 'Tú pones el tiempo']) {
     await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
   }
-  await expect(page.locator('#palabras li')).not.toHaveCount(0);
+  const primer = page.locator('#palabras');
+  await expect(primer.getByRole('heading', { name: 'De la a a Nicaragua' })).toBeVisible();
+  await expect(primer.locator('figure')).toHaveCount(7);
+  for (const label of ['Letra ñ', 'Número tres', 'Sílaba ma']) {
+    await expect(primer.getByText(label, { exact: true })).toBeAttached();
+  }
 });
 
 test('the footer links work', async ({ page, request }) => {
   const footer = page.locator('footer');
+  const studioCredit = { name: 'Hecho en Nicaragua por Momotombo Devs' };
+  await expect(footer.getByRole('link', studioCredit)).toBeVisible();
+  await expect(page.getByRole('link', studioCredit)).toHaveCount(1);
   await expect(footer.getByRole('link', { name: 'Borrar cuenta' })).toHaveCount(0);
   await expect(footer.getByText('CC BY-SA', { exact: false })).toHaveCount(0);
   await expect(footer.getByText('ElevenLabs', { exact: false })).toHaveCount(0);
@@ -122,9 +173,11 @@ test('clips below the fold wait to load their poster', async ({ page }) => {
   for (const poster of lazy) expect(poster).toBeNull();
 });
 
-test('every looping clip can be paused and played again', async ({ page }) => {
+test('the hero gameplay loop can be paused and played again', async ({ page }) => {
   const hero = page.locator('section[aria-labelledby="titulo"]');
   const video = hero.locator('video[data-clip]');
+  await expect(video.locator('source[type="video/mp4"]')).toHaveAttribute('src', '/clips/hero.mp4');
+  await video.scrollIntoViewIfNeeded();
   const pause = hero.getByRole('button', { name: 'Pausar video' });
   await expect(pause).toBeVisible();
   await expect.poll(() => video.evaluate((el: HTMLVideoElement) => el.paused)).toBe(false);
@@ -145,8 +198,9 @@ test('every looping clip can be paused and played again', async ({ page }) => {
 test.describe('with reduced motion', () => {
   test.use({ reducedMotion: 'reduce' });
 
-  test('clips stay still and offer a play button', async ({ page }) => {
+  test('the hero bird and clip stay still, and the clip offers a play button', async ({ page }) => {
     const hero = page.locator('section[aria-labelledby="titulo"]');
+    await expect(hero.locator('[data-bird-tail]')).toHaveCSS('animation-name', 'none');
     await expect(hero.getByRole('button', { name: 'Reproducir video' })).toBeVisible();
     expect(
       await hero.locator('video[data-clip]').evaluate((el: HTMLVideoElement) => el.paused),

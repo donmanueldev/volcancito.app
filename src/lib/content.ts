@@ -5,15 +5,15 @@ export type LegalDoc = { title: string; updated: string; summary: string[]; html
 export const legal = legalJson as { terms: LegalDoc; privacy: LegalDoc };
 
 export const modules = [
-  { name: 'Vocales', color: 'bg-module-vocales', ink: false },
-  { name: 'Abecedario', color: 'bg-module-abecedario', ink: false },
-  { name: 'Sílabas', color: 'bg-module-silabas', ink: false },
-  { name: 'Números', color: 'bg-module-numeros', ink: false },
-  { name: 'Sumas', color: 'bg-module-sumas', ink: true },
-  { name: 'Memoria', color: 'bg-module-memoria', ink: true },
-  { name: 'Trazar', color: 'bg-module-trazar', ink: false },
-  { name: 'Oraciones', color: 'bg-module-oraciones', ink: false },
-  { name: 'Nicaragua', color: 'bg-module-nicaragua', ink: false },
+  { name: 'Vocales', color: 'bg-module-vocales' },
+  { name: 'Abecedario', color: 'bg-module-abecedario' },
+  { name: 'Sílabas', color: 'bg-module-silabas' },
+  { name: 'Números', color: 'bg-module-numeros' },
+  { name: 'Sumas', color: 'bg-module-sumas' },
+  { name: 'Memoria', color: 'bg-module-memoria' },
+  { name: 'Trazar', color: 'bg-module-trazar' },
+  { name: 'Oraciones', color: 'bg-module-oraciones' },
+  { name: 'Nicaragua', color: 'bg-module-nicaragua' },
 ] as const;
 
 export const parentPoints = [

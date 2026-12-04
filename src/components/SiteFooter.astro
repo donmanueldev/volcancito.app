@@ -2,29 +2,33 @@
 import MomotomboMark from './MomotomboMark.astro';
 import { footerColumns, site } from '../lib/site';
 
-const blocks = [
-  { letter: 'V', bg: 'bg-module-vocales', h: 'h-full' },
-  { letter: 'o', bg: 'bg-module-abecedario', h: 'h-7/10' },
-  { letter: 'l', bg: 'bg-module-numeros', h: 'h-7/8' },
-  { letter: 'c', bg: 'bg-yellow', h: 'h-2/3' },
-  { letter: 'a', bg: 'bg-module-silabas', h: 'h-4/5' },
-  { letter: 'n', bg: 'bg-module-sumas', h: 'h-7/10' },
-  { letter: 'c', bg: 'bg-module-memoria', h: 'h-11/12' },
-  { letter: 'i', bg: 'bg-orange', h: 'h-3/4' },
-  { letter: 't', bg: 'bg-module-abecedario', h: 'h-5/6' },
-  { letter: 'o', bg: 'bg-module-vocales', h: 'h-2/3' },
+const wordmarkBlocks = [
+  { letter: 'V', background: 'bg-module-vocales', height: 'h-full' },
+  { letter: 'o', background: 'bg-module-abecedario', height: 'h-7/10' },
+  { letter: 'l', background: 'bg-module-numeros', height: 'h-7/8' },
+  { letter: 'c', background: 'bg-yellow', height: 'h-2/3' },
+  { letter: 'a', background: 'bg-module-silabas', height: 'h-4/5' },
+  { letter: 'n', background: 'bg-module-sumas', height: 'h-7/10' },
+  { letter: 'c', background: 'bg-module-memoria', height: 'h-11/12' },
+  { letter: 'i', background: 'bg-orange', height: 'h-3/4' },
+  { letter: 't', background: 'bg-module-abecedario', height: 'h-5/6' },
+  { letter: 'o', background: 'bg-module-vocales', height: 'h-2/3' },
 ];
 const year = new Date().getFullYear();
 ---
 
 <footer class="paper-dots frame pt-24 pb-10 text-ink">
-  <div class="flex h-40 items-end gap-1 sm:h-64 lg:h-80" aria-hidden="true">
+  <div class="grid h-40 grid-cols-10 items-end gap-1 sm:h-64 lg:h-80" aria-hidden="true">
     {
-      blocks.map((block) => (
+      wordmarkBlocks.map(({ letter, background, height }) => (
         <span
-          class={`flex flex-1 items-end justify-center pb-2 font-school text-wordmark font-bold sm:pb-4 ${block.bg} ${block.h}`}
+          class:list={[
+            'flex items-end justify-center pb-2 font-school text-wordmark font-bold sm:pb-4',
+            background,
+            height,
+          ]}
         >
-          {block.letter}
+          {letter}
         </span>
       ))
     }
@@ -39,7 +43,7 @@ const year = new Date().getFullYear();
             <ul class="mt-2 flex flex-col">
               {column.links.map((link) => (
                 <li>
-                  <a href={link.href} class="inline-block py-1.5 font-medium text-link">
+                  <a href={link.href} class="inline-block py-1.5 text-link">
                     {link.label}
                   </a>
                 </li>
@@ -50,12 +54,13 @@ const year = new Date().getFullYear();
       }
     </nav>
     <div class="flex flex-col gap-3 lg:col-span-4">
-      <a href={`mailto:${site.supportEmail}`} class="text-lead font-bold text-link"
-        >{site.supportEmail}</a
-      >
-      <a href={site.studio.url} class="flex items-center gap-2 font-medium">
-        Hecho por <MomotomboMark height={14} />
-        <span class="font-semibold">{site.studio.name}</span>
+      <a href={`mailto:${site.supportEmail}`} class="text-link">{site.supportEmail}</a>
+      <a href={site.studio.url} class="flex flex-wrap items-center gap-x-2 gap-y-1 font-medium">
+        Hecho en Nicaragua por
+        <span class="inline-flex items-center gap-2 font-semibold">
+          <MomotomboMark height={14} />
+          {site.studio.name}
+        </span>
       </a>
     </div>
   </div>
