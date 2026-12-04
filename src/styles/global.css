@@ -137,8 +137,8 @@
   --primer-rule: #c9ddec;
   --primer-baseline: #a9c6dd;
   --primer-leaf: #257844;
-  --primer-gutter: clamp(1rem, 4vw, 3rem);
-  --primer-width: 77.5rem;
+  --primer-gutter: clamp(1rem, 3vw, 2.5rem);
+  --primer-width: 88rem;
   @apply bg-paper text-ink;
 }
 

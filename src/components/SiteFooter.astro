@@ -94,9 +94,12 @@ const year = new Date().getFullYear();
         href={`mailto:${site.supportEmail}`}
         class:list={['text-link', !primer && 'text-lead font-bold']}>{site.supportEmail}</a
       >
-      <a href={site.studio.url} class="flex items-center gap-2 font-medium">
-        Hecho por <MomotomboMark height={14} />
-        <span class="font-semibold">{site.studio.name}</span>
+      <a href={site.studio.url} class="flex flex-wrap items-center gap-x-2 gap-y-1 font-medium">
+        Hecho en Nicaragua por
+        <span class="inline-flex items-center gap-2 font-semibold">
+          <MomotomboMark height={14} />
+          {site.studio.name}
+        </span>
       </a>
     </div>
   </div>

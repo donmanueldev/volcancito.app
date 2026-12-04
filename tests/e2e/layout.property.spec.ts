@@ -49,7 +49,9 @@ test('invariant: the FAQ structured data mirrors the visible FAQ', async ({ page
     .locator('script[type="application/ld+json"]')
     .evaluateAll((nodes) => nodes.map((node) => JSON.parse(node.textContent ?? '')));
   const faqPage = graphs.flat().find((item) => item['@type'] === 'FAQPage');
-  const visible = await page.locator('#preguntas details summary h3').allTextContents();
+  const visible = await page
+    .locator('#preguntas summary > span:not([aria-hidden])')
+    .allTextContents();
   expect(visible.length).toBeGreaterThan(0);
   expect(faqPage.mainEntity.map((q: { name: string }) => q.name)).toEqual(visible);
 });

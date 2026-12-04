@@ -53,15 +53,40 @@ test('the hero and parent previews fit within the viewport', async ({ page }) =>
   }
 });
 
+test('tablet storefront badges and primer tiles align', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'tablet', 'checks the tablet layout');
+
+  const hero = page.locator('section[aria-labelledby="titulo"]');
+  const badges = hero.getByRole('listitem');
+  const tiles = page.locator('#nicaragua > *');
+
+  for (const width of [768, 834]) {
+    await page.setViewportSize({ width, height: 1024 });
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+    });
+
+    const badgeRows = await badges.evaluateAll((items) =>
+      items.map((item) => item.getBoundingClientRect().top),
+    );
+    expect(badgeRows).toHaveLength(2);
+    expect(badgeRows[0]).toEqual(badgeRows[1]);
+
+    const tileEdges = await tiles.evaluateAll((items) =>
+      items.map((item) => item.getBoundingClientRect().bottom),
+    );
+    expect(tileEdges.slice(0, 3)).toEqual(Array(3).fill(tileEdges[0]));
+    expect(tileEdges[3]).toBeGreaterThan(tileEdges[0]);
+  }
+});
+
 test('the hero bird animates for visitors who allow motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   const tail = page.locator('[data-bird-tail]');
   await expect(tail).toHaveCSS('animation-iteration-count', '2');
   await expect(tail.locator('rect')).toHaveCSS('stroke', 'rgb(24, 45, 69)');
-  await expect(page.locator('#palabras figure').first().locator('rect').first()).toHaveCSS(
-    'stroke',
-    'rgb(24, 45, 69)',
-  );
+  const dictionaryBird = page.locator('#palabras figure').filter({ hasText: 'Guardabarranco' });
+  await expect(dictionaryBird.locator('rect').first()).toHaveCSS('stroke', 'rgb(24, 45, 69)');
 });
 
 test('the FAQ opens and is described for search engines', async ({ page }) => {
@@ -111,11 +136,19 @@ test('pictures and parent features appear', async ({ page }) => {
   for (const name of ['Sin anuncios ni compras', 'Funciona sin internet', 'Tú pones el tiempo']) {
     await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
   }
-  await expect(page.locator('#palabras li')).not.toHaveCount(0);
+  const primer = page.locator('#palabras');
+  await expect(primer.getByRole('heading', { name: 'De la a a Nicaragua' })).toBeVisible();
+  await expect(primer.locator('figure')).toHaveCount(7);
+  for (const label of ['Letra ñ', 'Número tres', 'Sílaba ma']) {
+    await expect(primer.getByText(label, { exact: true })).toBeAttached();
+  }
 });
 
 test('the footer links work', async ({ page, request }) => {
   const footer = page.locator('footer');
+  const studioCredit = { name: 'Hecho en Nicaragua por Momotombo Devs' };
+  await expect(footer.getByRole('link', studioCredit)).toBeVisible();
+  await expect(page.getByRole('link', studioCredit)).toHaveCount(1);
   await expect(footer.getByRole('link', { name: 'Borrar cuenta' })).toHaveCount(0);
   await expect(footer.getByText('CC BY-SA', { exact: false })).toHaveCount(0);
   await expect(footer.getByText('ElevenLabs', { exact: false })).toHaveCount(0);
